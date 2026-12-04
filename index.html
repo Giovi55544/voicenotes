@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>VoiceNotes Pro — Mobile & Tablet</title>
+  <title>VoiceNotes Lecture Pro — 3h Ready</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -16,7 +16,6 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #3b82f6;
-      --primary-hover: #2563eb;
       --danger: #ef4444;
       --success: #10b981;
       --warning: #f59e0b;
@@ -45,6 +44,8 @@
       position: sticky;
       top: 0;
       z-index: 20;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     header h1 {
@@ -56,12 +57,23 @@
     }
 
     .badge {
-      font-size: 0.7rem;
-      background: rgba(59, 130, 246, 0.2);
-      color: #60a5fa;
+      font-size: 0.72rem;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
       padding: 3px 8px;
       border-radius: 999px;
       font-weight: 600;
+    }
+
+    .recovery-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.16);
+      border-bottom: 1px solid var(--warning);
+      padding: 12px 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .icon-btn {
@@ -82,15 +94,15 @@
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 320px 1fr;
+      grid-template-columns: 330px 1fr;
       gap: 16px;
       padding: 16px;
-      max-width: 1400px;
+      max-width: 1440px;
       width: 100%;
       margin: 0 auto;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 880px) {
       main {
         grid-template-columns: 1fr;
         padding: 12px;
@@ -107,7 +119,6 @@
       gap: 14px;
     }
 
-    /* Recorder Box */
     .recorder-box {
       align-items: center;
       text-align: center;
@@ -121,9 +132,15 @@
       letter-spacing: 1px;
     }
 
+    .checkpoint-info {
+      font-size: 0.78rem;
+      color: #34d399;
+      min-height: 18px;
+    }
+
     canvas#visualizer {
       width: 100%;
-      height: 54px;
+      height: 52px;
       background: var(--bg);
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -140,7 +157,7 @@
     .btn {
       border: none;
       border-radius: 12px;
-      padding: 12px 18px;
+      padding: 12px 16px;
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
@@ -158,9 +175,9 @@
     .btn-pause { background: var(--warning); color: #0f172a; }
     .btn-stop { background: var(--success); flex: 1; min-width: 130px; }
     .btn-primary { background: var(--primary); }
+    .btn-warning { background: var(--warning); color: #0f172a; }
     .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
 
-    /* Notes List */
     .search-input {
       width: 100%;
       padding: 10px 12px;
@@ -175,7 +192,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 46dvh;
+      max-height: 45dvh;
       overflow-y: auto;
     }
 
@@ -199,7 +216,6 @@
     .note-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
     .note-meta { font-size: 0.78rem; color: var(--muted); }
 
-    /* Editor & Player */
     .editor-header {
       display: flex;
       gap: 10px;
@@ -250,14 +266,14 @@
     textarea#transcript {
       width: 100%;
       flex: 1;
-      min-height: 280px;
+      min-height: 310px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       color: var(--text);
       padding: 14px;
       font-size: 1.02rem;
-      line-height: 1.6;
+      line-height: 1.65;
       resize: vertical;
       font-family: inherit;
     }
@@ -274,7 +290,7 @@
 
     .progress-wrap {
       width: 100%;
-      height: 6px;
+      height: 8px;
       background: var(--bg);
       border-radius: 999px;
       overflow: hidden;
@@ -284,18 +300,17 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--primary);
-      transition: width 0.2s;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      transition: width 0.25s;
     }
 
-    /* Modal Settings */
     dialog {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
-      max-width: 480px;
+      max-width: 500px;
       width: 92%;
     }
 
@@ -316,9 +331,9 @@
 <body>
 
 <header>
-  <h1>🎙️ VoiceNotes <span class="badge">HD Offline</span></h1>
+  <h1>🎙️ VoiceNotes <span class="badge">Lecture 3h • 8GB RAM</span></h1>
   <div style="display:flex; gap:8px;">
-    <label class="icon-btn" title="Importa file audio dal dispositivo">
+    <label class="icon-btn" title="Importa registrazione dal dispositivo">
       📂 Importa
       <input type="file" id="importAudioInput" accept="audio/*" hidden />
     </label>
@@ -326,33 +341,46 @@
   </div>
 </header>
 
+<!-- Banner recupero automatico in caso di chiusura imprevista durante 3 ore -->
+<div class="recovery-banner" id="recoveryBanner">
+  <div>
+    <strong>⚠️ Trovata registrazione non finalizzata!</strong>
+    <div style="font-size:0.85rem; color:var(--muted);" id="recoveryDetails">Puoi ripristinare tutti i blocchi salvati fino all'interruzione.</div>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button class="btn btn-warning" id="btnRecover">🔄 Recupera Lezione</button>
+    <button class="btn btn-secondary" id="btnDiscardRecovery">Scarta</button>
+  </div>
+</div>
+
 <main>
-  <!-- Colonna Sinistra: Registratore + Lista -->
+  <!-- Colonna Sinistra: Registratore + Archivio -->
   <section style="display:flex; flex-direction:column; gap:14px;">
     <div class="card recorder-box">
-      <div class="timer" id="timer">00:00</div>
-      <canvas id="visualizer" width="300" height="54"></canvas>
+      <div class="timer" id="timer">00:00:00</div>
+      <div class="checkpoint-info" id="checkpointInfo">Pronto per lezioni fino a 3+ ore</div>
+      <canvas id="visualizer" width="300" height="52"></canvas>
       <div class="rec-controls">
         <button class="btn btn-rec" id="btnRecord">● Registra</button>
         <button class="btn btn-pause" id="btnPause" disabled>❚❚ Pausa</button>
-        <button class="btn btn-stop" id="btnStop" disabled>■ Salva Nota</button>
+        <button class="btn btn-stop" id="btnStop" disabled>■ Salva Lezione</button>
       </div>
-      <div style="font-size:0.78rem; color:var(--muted);">
-        Cattura vocale non compressa (filtri chiamata disattivati)
+      <div style="font-size:0.76rem; color:var(--muted);">
+        Salvataggio automatico su disco ogni 30s • Wake Lock attivo
       </div>
     </div>
 
     <div class="card" style="flex:1;">
-      <input type="search" class="search-input" id="searchInput" placeholder="🔍 Cerca nelle note o trascrizioni..." />
+      <input type="search" class="search-input" id="searchInput" placeholder="🔍 Cerca nelle lezioni o trascrizioni..." />
       <div class="notes-list" id="notesList"></div>
     </div>
   </section>
 
-  <!-- Colonna Destra: Dettaglio, Player e Trascrizione -->
+  <!-- Colonna Destra: Player & Trascrizione Streaming -->
   <section class="card">
     <div class="editor-header">
-      <input type="text" class="title-input" id="noteTitle" placeholder="Seleziona o registra una nota..." disabled />
-      <button class="btn btn-secondary" id="btnDelete" disabled title="Elimina nota">🗑️</button>
+      <input type="text" class="title-input" id="noteTitle" placeholder="Seleziona o registra una lezione..." disabled />
+      <button class="btn btn-secondary" id="btnDelete" disabled title="Elimina lezione">🗑️</button>
     </div>
 
     <div class="audio-bar">
@@ -363,13 +391,15 @@
         <option value="1" selected>1.0x</option>
         <option value="1.25">1.25x</option>
         <option value="1.5">1.5x</option>
+        <option value="1.75">1.75x</option>
         <option value="2">2.0x</option>
       </select>
     </div>
 
     <div class="action-row">
-      <button class="btn btn-primary" id="btnTranscribe" disabled>✨ Trascrivi con Whisper</button>
-      <button class="btn btn-secondary" id="btnDownloadAudio" disabled>💾 Salva Audio (.wav)</button>
+      <button class="btn btn-primary" id="btnTranscribe" disabled>✨ Trascrivi Lezione</button>
+      <button class="btn btn-warning" id="btnStopTranscribe" style="display:none;">⏹ Ferma Trascrizione</button>
+      <button class="btn btn-secondary" id="btnDownloadAudio" disabled>💾 Salva Audio</button>
       <button class="btn btn-secondary" id="btnDownloadTxt" disabled>📄 Esporta .txt</button>
       <button class="btn btn-secondary" id="btnCopy" disabled>📋 Copia testo</button>
     </div>
@@ -382,35 +412,39 @@
       <span id="saveIndicator"></span>
     </div>
 
-    <textarea id="transcript" placeholder="La trascrizione comparirà qui. Puoi modificarla liberamente: ogni modifica viene salvata automaticamente..." disabled></textarea>
+    <textarea id="transcript" placeholder="Durante la trascrizione di lezioni lunghe (2-3 ore), il testo comparirà qui in diretta ogni 2 minuti di audio analizzato..." disabled></textarea>
   </section>
 </main>
 
 <!-- Finestra Impostazioni -->
 <dialog id="settingsDialog">
-  <h3 style="margin-top:0;">⚙️ Impostazioni Qualità & Modello</h3>
+  <h3 style="margin-top:0;">⚙️ Impostazioni Lezioni Lunghe</h3>
 
   <div class="field">
-    <label for="modelSelect">Modello Whisper (Quantizzazione Alta Fedeltà q8)</label>
+    <label for="modelSelect">Modello Whisper (Quantizzazione Alta Precisione q8)</label>
     <select id="modelSelect">
-      <option value="Xenova/whisper-base">Whisper Base (~140 MB — Consigliato Tablet)</option>
-      <option value="Xenova/whisper-small">Whisper Small (~460 MB — Massima Precisione, richiede 4+ GB RAM)</option>
-      <option value="Xenova/whisper-tiny">Whisper Tiny (~75 MB — Ultra Veloce, meno preciso)</option>
+      <option value="Xenova/whisper-small">Whisper Small (~460 MB — Ottimale per Tablet 8GB RAM)</option>
+      <option value="Xenova/whisper-base">Whisper Base (~140 MB — Più veloce, buona precisione)</option>
+      <option value="Xenova/whisper-tiny">Whisper Tiny (~75 MB — Ultra rapido)</option>
     </select>
   </div>
 
   <div class="field">
-    <label for="langSelect">Lingua parlata</label>
+    <label for="langSelect">Lingua della lezione</label>
     <select id="langSelect">
-      <option value="italian" selected>Italiano (forzato — evita errori di rilevamento)</option>
+      <option value="italian" selected>Italiano</option>
       <option value="english">Inglese</option>
       <option value="auto">Rilevamento automatico</option>
     </select>
   </div>
 
   <div class="field">
-    <label for="contextPrompt">Parole chiave / Contesto (aiuta Whisper con termini tecnici)</label>
-    <textarea id="contextPrompt" rows="2" placeholder="Es: Analisi Matematica, integrale improprio, polinomio di Taylor, Lagrange, matrici..."></textarea>
+    <label for="windowSecSelect">Durata blocco di analisi streaming</label>
+    <select id="windowSecSelect">
+      <option value="120" selected>2 minuti per blocco (Consigliato per 3 ore)</option>
+      <option value="180">3 minuti per blocco</option>
+      <option value="60">1 minuto per blocco (Aggiornamento testo più frequente)</option>
+    </select>
   </div>
 
   <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
@@ -420,18 +454,19 @@
 </dialog>
 
 <script type="module">
-  // --- CONFIGURAZIONE & STATO ---
-  const DB_NAME = 'VoiceNotesHD_DB';
-  const STORE_NAME = 'notes';
+  // --- DATABASE INDEXEDDB CON STORE PER CHECKPOINT LIVE ---
+  const DB_NAME = 'VoiceNotesLecture3H_DB';
+  const STORE_NOTES = 'notes';
+  const STORE_CHUNKS = 'live_chunks';
   let db = null;
   let notes = [];
   let activeNoteId = null;
   let saveTimeout = null;
 
   const settings = {
-    model: localStorage.getItem('vn_model') || 'Xenova/whisper-base',
-    language: localStorage.getItem('vn_lang') || 'italian',
-    contextPrompt: localStorage.getItem('vn_prompt') || ''
+    model: localStorage.getItem('vn3_model') || 'Xenova/whisper-small',
+    language: localStorage.getItem('vn3_lang') || 'italian',
+    windowSec: parseInt(localStorage.getItem('vn3_win') || '120', 10)
   };
 
   // --- ELEMENTI DOM ---
@@ -439,6 +474,7 @@
   const btnPause = document.getElementById('btnPause');
   const btnStop = document.getElementById('btnStop');
   const timerEl = document.getElementById('timer');
+  const checkpointInfo = document.getElementById('checkpointInfo');
   const canvas = document.getElementById('visualizer');
   const canvasCtx = canvas.getContext('2d');
   const notesListEl = document.getElementById('notesList');
@@ -453,19 +489,23 @@
   const progressFill = document.getElementById('progressFill');
 
   const btnTranscribe = document.getElementById('btnTranscribe');
+  const btnStopTranscribe = document.getElementById('btnStopTranscribe');
   const btnDownloadAudio = document.getElementById('btnDownloadAudio');
   const btnDownloadTxt = document.getElementById('btnDownloadTxt');
   const btnCopy = document.getElementById('btnCopy');
   const btnDelete = document.getElementById('btnDelete');
 
-  // --- INDEXEDDB ---
+  // --- INIZIALIZZAZIONE INDEXEDDB ---
   function initDB() {
     return new Promise((resolve, reject) => {
       const req = indexedDB.open(DB_NAME, 1);
       req.onupgradeneeded = (e) => {
         const database = e.target.result;
-        if (!database.objectStoreNames.contains(STORE_NAME)) {
-          database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        if (!database.objectStoreNames.contains(STORE_NOTES)) {
+          database.createObjectStore(STORE_NOTES, { keyPath: 'id' });
+        }
+        if (!database.objectStoreNames.contains(STORE_CHUNKS)) {
+          database.createObjectStore(STORE_CHUNKS, { autoIncrement: true });
         }
       };
       req.onsuccess = () => { db = req.result; resolve(db); };
@@ -475,8 +515,8 @@
 
   function getAllNotes() {
     return new Promise((resolve) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).getAll();
+      const tx = db.transaction(STORE_NOTES, 'readonly');
+      const req = tx.objectStore(STORE_NOTES).getAll();
       req.onsuccess = () => {
         const list = req.result || [];
         list.sort((a, b) => b.createdAt - a.createdAt);
@@ -487,23 +527,65 @@
 
   function putNote(note) {
     return new Promise((resolve) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put(note);
+      const tx = db.transaction(STORE_NOTES, 'readwrite');
+      tx.objectStore(STORE_NOTES).put(note);
       tx.oncomplete = () => resolve();
     });
   }
 
   function removeNote(id) {
     return new Promise((resolve) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete(id);
+      const tx = db.transaction(STORE_NOTES, 'readwrite');
+      tx.objectStore(STORE_NOTES).delete(id);
       tx.oncomplete = () => resolve();
     });
   }
 
-  // --- REGISTRAZIONE AUDIO AD ALTA FEDELTÀ ---
+  // --- CHECKPOINT LIVE SU DISCO OGNI 30 SECONDI ---
+  function appendLiveChunk(blob, mimeType) {
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_CHUNKS, 'readwrite');
+      tx.objectStore(STORE_CHUNKS).add({ blob, mimeType, ts: Date.now() });
+      tx.oncomplete = () => resolve();
+    });
+  }
+
+  function getAllLiveChunks() {
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_CHUNKS, 'readonly');
+      const req = tx.objectStore(STORE_CHUNKS).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+    });
+  }
+
+  function clearLiveChunks() {
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_CHUNKS, 'readwrite');
+      tx.objectStore(STORE_CHUNKS).clear();
+      tx.oncomplete = () => resolve();
+    });
+  }
+
+  // --- WAKE LOCK (IMPEDISCE SOSPENSIONE TABLET DURANTE 3 ORE) ---
+  let wakeLock = null;
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) {
+        wakeLock = await navigator.wakeLock.request('screen');
+      }
+    } catch (_) {}
+  }
+  function releaseWakeLock() {
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && mediaRecorder && mediaRecorder.state === 'recording') {
+      requestWakeLock();
+    }
+  });
+
+  // --- REGISTRAZIONE LUNGA DURATA ---
   let mediaRecorder = null;
-  let audioChunks = [];
   let audioStream = null;
   let audioCtx = null;
   let analyser = null;
@@ -511,11 +593,13 @@
   let startTime = 0;
   let elapsedBeforePause = 0;
   let timerInterval = null;
+  let savedBlockCount = 0;
 
-  function formatTime(sec) {
-    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  function formatHMS(sec) {
+    const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
     const s = String(Math.floor(sec % 60)).padStart(2, '0');
-    return `${m}:${s}`;
+    return `${h}:${m}:${s}`;
   }
 
   function drawVisualizer() {
@@ -527,7 +611,7 @@
     canvasCtx.fillStyle = '#0f172a';
     canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
     canvasCtx.lineWidth = 2;
-    canvasCtx.strokeStyle = '#3b82f6';
+    canvasCtx.strokeStyle = '#10b981';
     canvasCtx.beginPath();
 
     const sliceWidth = canvas.width / bufferLength;
@@ -546,16 +630,19 @@
 
   btnRecord.onclick = async () => {
     try {
-      // Disattiviamo i filtri di chiamata telefonica che tagliano le consonanti su tablet/smartphone
+      await clearLiveChunks();
+      savedBlockCount = 0;
+
       audioStream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: false,
           noiseSuppression: false,
           autoGainControl: false,
-          channelCount: 1,
-          sampleRate: 48000
+          channelCount: 1
         }
       });
+
+      await requestWakeLock();
 
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const source = audioCtx.createMediaStreamSource(audioStream);
@@ -564,29 +651,40 @@
       source.connect(analyser);
       drawVisualizer();
 
-      audioChunks = [];
       const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
         ? 'audio/webm;codecs=opus'
         : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
 
-      mediaRecorder = mimeType ? new MediaRecorder(audioStream, { mimeType, audioBitsPerSecond: 128000 }) : new MediaRecorder(audioStream);
-      mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
-      mediaRecorder.start(500);
+      // Bitrate 48 kbps Opus: voce cristallina e solo ~60 MB per 3 ore intere
+      const recOptions = mimeType ? { mimeType, audioBitsPerSecond: 48000 } : { audioBitsPerSecond: 48000 };
+      mediaRecorder = new MediaRecorder(audioStream, recOptions);
+
+      // Ogni 30 secondi salva il frammento direttamente in IndexedDB (zero accumulo in RAM)
+      mediaRecorder.ondataavailable = async (e) => {
+        if (e.data && e.data.size > 0) {
+          await appendLiveChunk(e.data, mediaRecorder.mimeType || 'audio/webm');
+          savedBlockCount++;
+          checkpointInfo.textContent = `✓ Backup su disco: ${savedBlockCount} blocchi salvati (${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })})`;
+        }
+      };
+
+      mediaRecorder.start(30000);
 
       elapsedBeforePause = 0;
       startTime = Date.now();
       timerInterval = setInterval(() => {
         const total = elapsedBeforePause + (Date.now() - startTime) / 1000;
-        timerEl.textContent = formatTime(total);
-      }, 250);
+        timerEl.textContent = formatHMS(total);
+      }, 500);
 
       btnRecord.disabled = true;
       btnPause.disabled = false;
       btnStop.disabled = false;
       btnPause.textContent = '❚❚ Pausa';
-      statusText.textContent = 'Registrazione in corso...';
+      checkpointInfo.textContent = 'Registrazione protetta avviata...';
+      statusText.textContent = 'Registrazione lezione in corso...';
     } catch (err) {
-      alert('Impossibile accedere al microfono: ' + err.message);
+      alert('Errore accesso microfono: ' + err.message);
     }
   };
 
@@ -603,10 +701,10 @@
       startTime = Date.now();
       timerInterval = setInterval(() => {
         const total = elapsedBeforePause + (Date.now() - startTime) / 1000;
-        timerEl.textContent = formatTime(total);
-      }, 250);
+        timerEl.textContent = formatHMS(total);
+      }, 500);
       btnPause.textContent = '❚❚ Pausa';
-      statusText.textContent = 'Registrazione in corso...';
+      statusText.textContent = 'Registrazione lezione in corso...';
     }
   };
 
@@ -614,23 +712,27 @@
     if (!mediaRecorder) return;
     clearInterval(timerInterval);
     cancelAnimationFrame(animId);
+    releaseWakeLock();
 
     mediaRecorder.onstop = async () => {
-      const rawBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
       audioStream.getTracks().forEach(t => t.stop());
       if (audioCtx) audioCtx.close();
 
-      statusText.textContent = 'Ottimizzazione audio WAV in corso...';
-      const wavBlob = await convertToCleanWav(rawBlob, 16000);
+      statusText.textContent = 'Assemblaggio lezione dal backup su disco...';
+      const chunks = await getAllLiveChunks();
+      const mime = chunks[0]?.mimeType || 'audio/webm';
+      const finalBlob = new Blob(chunks.map(c => c.blob), { type: mime });
+      await clearLiveChunks();
 
       const now = new Date();
-      const title = `Nota ${now.toLocaleDateString('it-IT')} ${now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
+      const title = `Lezione ${now.toLocaleDateString('it-IT')} (${timerEl.textContent})`;
       const newNote = {
         id: crypto.randomUUID(),
         title,
         createdAt: Date.now(),
         duration: timerEl.textContent,
-        audioBlob: wavBlob,
+        mimeType: mime,
+        audioBlob: finalBlob,
         transcript: ''
       };
 
@@ -639,103 +741,86 @@
       renderNotesList();
       selectNote(newNote.id);
 
-      timerEl.textContent = '00:00';
+      timerEl.textContent = '00:00:00';
+      checkpointInfo.textContent = 'Lezione salvata in sicurezza.';
       btnRecord.disabled = false;
       btnPause.disabled = true;
       btnStop.disabled = true;
-      statusText.textContent = 'Nota salvata. Premi "Trascrivi con Whisper" per convertire in testo.';
+      statusText.textContent = `Lezione salvata (${(finalBlob.size / (1024 * 1024)).toFixed(1)} MB). Pronta per la trascrizione.`;
     };
 
     mediaRecorder.stop();
   };
 
-  // --- CONVERSIONE DSP PULITA: RICAMPIONAMENTO 16kHz + PASSA-ALTO + NORMALIZZAZIONE ---
-  async function convertToCleanWav(blob, targetRate = 16000) {
-    const arrayBuffer = await blob.arrayBuffer();
-    const decodeCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const decoded = await decodeCtx.decodeAudioData(arrayBuffer);
+  // --- RECUPERO EMERGENZA SE CHIUSO DURANTE LA LEZIONE ---
+  async function checkCrashRecovery() {
+    const chunks = await getAllLiveChunks();
+    if (chunks.length > 0) {
+      const banner = document.getElementById('recoveryBanner');
+      const totalMB = chunks.reduce((acc, c) => acc + c.blob.size, 0) / (1024 * 1024);
+      document.getElementById('recoveryDetails').textContent =
+        `Trovati ${chunks.length} blocchi audio (~${totalMB.toFixed(1)} MB) salvati prima della chiusura.`;
+      banner.style.display = 'flex';
 
-    const offlineCtx = new OfflineAudioContext(1, Math.ceil(decoded.duration * targetRate), targetRate);
-    const source = offlineCtx.createBufferSource();
-    source.buffer = decoded;
+      document.getElementById('btnRecover').onclick = async () => {
+        const mime = chunks[0]?.mimeType || 'audio/webm';
+        const recoveredBlob = new Blob(chunks.map(c => c.blob), { type: mime });
+        await clearLiveChunks();
+        banner.style.display = 'none';
 
-    // Filtro passa-alto a 80 Hz per eliminare rimbombi del tavolo/vento
-    const highpass = offlineCtx.createBiquadFilter();
-    highpass.type = 'highpass';
-    highpass.frequency.value = 80;
+        const now = new Date();
+        const recoveredNote = {
+          id: crypto.randomUUID(),
+          title: `Lezione Recuperata ${now.toLocaleDateString('it-IT')}`,
+          createdAt: Date.now(),
+          duration: 'Recuperata',
+          mimeType: mime,
+          audioBlob: recoveredBlob,
+          transcript: ''
+        };
+        await putNote(recoveredNote);
+        notes.unshift(recoveredNote);
+        renderNotesList();
+        selectNote(recoveredNote.id);
+        statusText.textContent = 'Lezione recuperata con successo!';
+      };
 
-    source.connect(highpass);
-    highpass.connect(offlineCtx.destination);
-    source.start(0);
-
-    const rendered = await offlineCtx.startRendering();
-    const samples = rendered.getChannelData(0);
-
-    // Normalizzazione intelligente del volume (porta il picco al 92%)
-    let maxVal = 0;
-    for (let i = 0; i < samples.length; i++) {
-      const abs = Math.abs(samples[i]);
-      if (abs > maxVal) maxVal = abs;
+      document.getElementById('btnDiscardRecovery').onclick = async () => {
+        await clearLiveChunks();
+        banner.style.display = 'none';
+      };
     }
-    if (maxVal > 0.001) {
-      const gain = 0.92 / maxVal;
-      for (let i = 0; i < samples.length; i++) {
-        samples[i] = Math.max(-1, Math.min(1, samples[i] * gain));
-      }
-    }
-
-    await decodeCtx.close();
-    return encodeWav(samples, targetRate);
   }
 
-  function encodeWav(samples, sampleRate) {
-    const buffer = new ArrayBuffer(44 + samples.length * 2);
-    const view = new DataView(buffer);
-    const writeStr = (offset, str) => {
-      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-    };
-    writeStr(0, 'RIFF');
-    view.setUint32(4, 36 + samples.length * 2, true);
-    writeStr(8, 'WAVE');
-    writeStr(12, 'fmt ');
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeStr(36, 'data');
-    view.setUint32(40, samples.length * 2, true);
-
-    let offset = 44;
-    for (let i = 0; i < samples.length; i++, offset += 2) {
-      const s = Math.max(-1, Math.min(1, samples[i]));
-      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-    }
-    return new Blob([buffer], { type: 'audio/wav' });
-  }
-
-  // --- TRASCRIZIONE WHISPER HD (TRANSFORMERS.JS v3) ---
+  // --- TRASCRIZIONE A FINESTRE STREAMING (ANTI-CRASH PER 3 ORE) ---
   let transcriber = null;
   let loadedModelName = null;
+  let abortTranscription = false;
+
+  btnStopTranscribe.onclick = () => {
+    abortTranscription = true;
+    statusText.textContent = 'Interruzione richiesta al termine del blocco corrente...';
+  };
 
   btnTranscribe.onclick = async () => {
     const note = notes.find(n => n.id === activeNoteId);
     if (!note || !note.audioBlob) return;
 
+    abortTranscription = false;
     btnTranscribe.disabled = true;
+    btnStopTranscribe.style.display = 'inline-flex';
     progressWrap.style.display = 'block';
-    progressFill.style.width = '10%';
+    progressFill.style.width = '5%';
+    await requestWakeLock();
 
     try {
       const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2');
       env.allowLocalModels = false;
 
       if (!transcriber || loadedModelName !== settings.model) {
-        statusText.textContent = `Caricamento modello ${settings.model} (alta precisione q8)...`;
+        statusText.textContent = `Caricamento modello ${settings.model} (q8)...`;
         transcriber = await pipeline('automatic-speech-recognition', settings.model, {
-          dtype: 'q8', // Quantizzazione 8-bit: evita perdita di qualità della q4
+          dtype: 'q8',
           device: 'wasm',
           progress_callback: (p) => {
             if (p.status === 'progress' && p.progress) {
@@ -747,52 +832,87 @@
         loadedModelName = settings.model;
       }
 
-      statusText.textContent = 'Estrazione segnale audio a 16 kHz...';
-      progressFill.style.width = '50%';
-
+      statusText.textContent = 'Decodifica traccia audio della lezione...';
       const arrayBuffer = await note.audioBlob.arrayBuffer();
       const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
       const decoded = await ctx.decodeAudioData(arrayBuffer);
-      const float32Audio = decoded.getChannelData(0);
+      const fullAudio = decoded.getChannelData(0);
       await ctx.close();
 
-      statusText.textContent = 'Trascrizione vocale in corso (attendi)...';
-      progressFill.style.width = '75%';
+      const sampleRate = 16000;
+      const windowSamples = settings.windowSec * sampleRate;
+      const overlapSamples = 2 * sampleRate; // 2 secondi di sovrapposizione per non troncare parole
+      const stepSamples = windowSamples - overlapSamples;
+      const totalWindows = Math.max(1, Math.ceil(fullAudio.length / stepSamples));
 
-      const options = {
-        chunk_length_s: 30,
-        stride_length_s: 5,
-        task: 'transcribe',
-        return_timestamps: false
-      };
+      let fullTranscript = transcriptEl.value.trim();
+      if (fullTranscript.length > 0) fullTranscript += '\n\n';
 
-      if (settings.language !== 'auto') {
-        options.language = settings.language;
+      for (let w = 0; w < totalWindows; w++) {
+        if (abortTranscription) break;
+
+        const startSample = w * stepSamples;
+        const endSample = Math.min(fullAudio.length, startSample + windowSamples);
+        const slice = fullAudio.slice(startSample, endSample);
+
+        // Normalizzazione locale del blocco da 2 minuti
+        let peak = 0;
+        for (let i = 0; i < slice.length; i++) {
+          const abs = Math.abs(slice[i]);
+          if (abs > peak) peak = abs;
+        }
+        if (peak > 0.002) {
+          const gain = 0.9 / peak;
+          for (let i = 0; i < slice.length; i++) slice[i] *= gain;
+        }
+
+        const startMin = Math.floor((startSample / sampleRate) / 60);
+        const endMin = Math.ceil((endSample / sampleRate) / 60);
+        const pct = Math.round(((w + 1) / totalWindows) * 100);
+
+        progressFill.style.width = `${pct}%`;
+        statusText.textContent = `Trascrizione blocco ${w + 1}/${totalWindows} (minuti ${startMin}–${endMin}) — ${pct}%`;
+
+        const options = {
+          chunk_length_s: 30,
+          stride_length_s: 5,
+          task: 'transcribe',
+          return_timestamps: false
+        };
+        if (settings.language !== 'auto') options.language = settings.language;
+
+        const out = await transcriber(slice, options);
+        const blockText = (out.text || '').trim().replace(/\s+([.,;:!?])/g, '$1');
+
+        if (blockText) {
+          fullTranscript += (fullTranscript && !fullTranscript.endsWith('\n') ? ' ' : '') + blockText;
+          transcriptEl.value = fullTranscript;
+          transcriptEl.scrollTop = transcriptEl.scrollHeight;
+
+          // Salvataggio incrementale su disco dopo ogni blocco!
+          note.transcript = fullTranscript;
+          await putNote(note);
+        }
+
+        // Cede il controllo al browser per evitare freeze UI
+        await new Promise(r => setTimeout(r, 40));
       }
 
-      const result = await transcriber(float32Audio, options);
-      let finalText = (result.text || '').trim();
-
-      // Pulizia spazi prima della punteggiatura
-      finalText = finalText.replace(/\s+([.,;:!?])/g, '$1');
-
-      transcriptEl.value = finalText;
-      note.transcript = finalText;
-      await putNote(note);
-
-      progressFill.style.width = '100%';
-      statusText.textContent = 'Trascrizione completata!';
-      setTimeout(() => { progressWrap.style.display = 'none'; }, 1200);
+      statusText.textContent = abortTranscription
+        ? 'Trascrizione interrotta manualmente (testo fin qui salvato).'
+        : 'Trascrizione completa dell’intera lezione salvata!';
+      setTimeout(() => { progressWrap.style.display = 'none'; }, 1500);
     } catch (err) {
       console.error(err);
-      statusText.textContent = 'Errore trascrizione: ' + (err.message || err);
-      progressWrap.style.display = 'none';
+      statusText.textContent = 'Errore durante la trascrizione: ' + (err.message || err);
     } finally {
+      releaseWakeLock();
       btnTranscribe.disabled = false;
+      btnStopTranscribe.style.display = 'none';
     }
   };
 
-  // --- GESTIONE LISTA & EDITOR ---
+  // --- LISTA NOTE & CONTROLLI ---
   function renderNotesList() {
     const query = searchInput.value.toLowerCase();
     notesListEl.innerHTML = '';
@@ -803,17 +923,18 @@
     );
 
     if (filtered.length === 0) {
-      notesListEl.innerHTML = `<div style="color:var(--muted); font-size:0.9rem; text-align:center; padding:20px;">Nessuna nota trovata.</div>`;
+      notesListEl.innerHTML = `<div style="color:var(--muted); font-size:0.9rem; text-align:center; padding:20px;">Nessuna lezione salvata.</div>`;
       return;
     }
 
     filtered.forEach(note => {
       const div = document.createElement('div');
       div.className = `note-item ${note.id === activeNoteId ? 'active' : ''}`;
+      const sizeMB = note.audioBlob ? `${(note.audioBlob.size / (1024 * 1024)).toFixed(1)} MB` : '';
       div.innerHTML = `
         <div>
           <div class="note-title">${escapeHtml(note.title)}</div>
-          <div class="note-meta">${note.duration || ''} • ${note.transcript ? 'Trascritta' : 'Solo audio'}</div>
+          <div class="note-meta">${note.duration || ''} • ${sizeMB} • ${note.transcript ? '✓ Trascritta' : 'Solo audio'}</div>
         </div>
       `;
       div.onclick = () => selectNote(note.id);
@@ -856,7 +977,7 @@
     saveTimeout = setTimeout(async () => {
       const note = notes.find(n => n.id === activeNoteId);
       if (!note) return;
-      note.title = noteTitleEl.value.trim() || 'Nota senza titolo';
+      note.title = noteTitleEl.value.trim() || 'Lezione senza titolo';
       note.transcript = transcriptEl.value;
       await putNote(note);
       renderNotesList();
@@ -875,9 +996,10 @@
   btnDownloadAudio.onclick = () => {
     const note = notes.find(n => n.id === activeNoteId);
     if (!note || !note.audioBlob) return;
+    const ext = (note.mimeType || '').includes('mp4') ? 'm4a' : 'webm';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(note.audioBlob);
-    a.download = `${note.title.replace(/[^a-z0-9àèéìòù _-]/gi, '_')}.wav`;
+    a.download = `${note.title.replace(/[^a-z0-9àèéìòù _-]/gi, '_')}.${ext}`;
     a.click();
   };
 
@@ -893,36 +1015,35 @@
 
   btnCopy.onclick = async () => {
     await navigator.clipboard.writeText(transcriptEl.value);
-    statusText.textContent = 'Testo copiato negli appunti!';
+    statusText.textContent = 'Trascrizione copiata negli appunti!';
   };
 
   btnDelete.onclick = async () => {
-    if (!activeNoteId || !confirm('Eliminare definitivamente questa nota?')) return;
+    if (!activeNoteId || !confirm('Eliminare definitivamente questa lezione e il relativo audio?')) return;
     await removeNote(activeNoteId);
     notes = notes.filter(n => n.id !== activeNoteId);
     selectNote(notes[0]?.id || null);
     renderNotesList();
   };
 
-  // --- IMPORTAZIONE AUDIO ESTERNO ---
+  // --- IMPORTAZIONE FILE AUDIO ---
   document.getElementById('importAudioInput').onchange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    statusText.textContent = 'Conversione file importato...';
-    const wavBlob = await convertToCleanWav(file, 16000);
     const newNote = {
       id: crypto.randomUUID(),
       title: file.name.replace(/\.[^/.]+$/, ''),
       createdAt: Date.now(),
-      duration: 'Importato',
-      audioBlob: wavBlob,
+      duration: 'Importata',
+      mimeType: file.type || 'audio/webm',
+      audioBlob: file,
       transcript: ''
     };
     await putNote(newNote);
     notes.unshift(newNote);
     renderNotesList();
     selectNote(newNote.id);
-    statusText.textContent = 'File audio importato con successo.';
+    statusText.textContent = 'Registrazione importata. Premi "Trascrivi Lezione".';
     e.target.value = '';
   };
 
@@ -931,17 +1052,17 @@
   document.getElementById('openSettingsBtn').onclick = () => {
     document.getElementById('modelSelect').value = settings.model;
     document.getElementById('langSelect').value = settings.language;
-    document.getElementById('contextPrompt').value = settings.contextPrompt;
+    document.getElementById('windowSecSelect').value = String(settings.windowSec);
     settingsDialog.showModal();
   };
   document.getElementById('closeSettingsBtn').onclick = () => settingsDialog.close();
   document.getElementById('saveSettingsBtn').onclick = () => {
     settings.model = document.getElementById('modelSelect').value;
     settings.language = document.getElementById('langSelect').value;
-    settings.contextPrompt = document.getElementById('contextPrompt').value;
-    localStorage.setItem('vn_model', settings.model);
-    localStorage.setItem('vn_lang', settings.language);
-    localStorage.setItem('vn_prompt', settings.contextPrompt);
+    settings.windowSec = parseInt(document.getElementById('windowSecSelect').value, 10);
+    localStorage.setItem('vn3_model', settings.model);
+    localStorage.setItem('vn3_lang', settings.language);
+    localStorage.setItem('vn3_win', String(settings.windowSec));
     settingsDialog.close();
     statusText.textContent = 'Impostazioni salvate.';
   };
@@ -953,6 +1074,7 @@
   // --- AVVIO ---
   (async () => {
     await initDB();
+    await checkCrashRecovery();
     notes = await getAllNotes();
     renderNotesList();
     if (notes.length > 0) selectNote(notes[0].id);
