@@ -3,1411 +3,960 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#2563eb" />
-  <title>VoiceNotes</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-        }
-      }
-    };
-  </script>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>VoiceNotes Pro — Mobile & Tablet</title>
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: 'Inter', system-ui, sans-serif;
-      height: 100dvh;
-      overflow: hidden;
-      overscroll-behavior: none;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
     }
-    /* Custom scrollbar sottile */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
 
-    /* Slider audio touch-friendly */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
       cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-runnable-track {
-      height: 6px;
-      border-radius: 99px;
-      background: #e2e8f0;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #2563eb;
-      margin-top: -6px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    /* Animazione pulse registrazione */
-    @keyframes pulse-ring {
-      0% { transform: scale(0.95); opacity: 0.9; }
-      70% { transform: scale(1.15); opacity: 0.3; }
-      100% { transform: scale(0.95); opacity: 0.9; }
+    .icon-btn:active { transform: scale(0.97); }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
     }
-    .rec-dot-pulse { animation: pulse-ring 1.4s infinite ease-in-out; }
+
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Recorder Box */
+    .recorder-box {
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(180deg, var(--surface) 0%, #172033 100%);
+    }
+
+    .timer {
+      font-variant-numeric: tabular-nums;
+      font-size: 2.3rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    canvas#visualizer {
+      width: 100%;
+      height: 54px;
+      background: var(--bg);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .rec-controls {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: white;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:not(:disabled):active { transform: scale(0.97); }
+    .btn-rec { background: var(--danger); flex: 1; min-width: 140px; }
+    .btn-pause { background: var(--warning); color: #0f172a; }
+    .btn-stop { background: var(--success); flex: 1; min-width: 130px; }
+    .btn-primary { background: var(--primary); }
+    .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+
+    /* Notes List */
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 46dvh;
+      overflow-y: auto;
+    }
+
+    .note-item {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .note-item.active {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .note-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+    .note-meta { font-size: 0.78rem; color: var(--muted); }
+
+    /* Editor & Player */
+    .editor-header {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .title-input {
+      flex: 1;
+      min-width: 200px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    audio { flex: 1; min-width: 210px; height: 38px; }
+
+    select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    textarea#transcript {
+      width: 100%;
+      flex: 1;
+      min-height: 280px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 14px;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .status-bar {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s;
+    }
+
+    /* Modal Settings */
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 480px;
+      width: 92%;
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+    .field input, .field select, .field textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.95rem;
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 select-none">
+<body>
 
-  <!-- Contenitore Principale App -->
-  <div id="app" class="flex h-full w-full overflow-hidden">
-
-    <!-- =====================================================================
-         PANNELLO SINISTRO: Elenco Registrazioni (Full-screen su mobile)
-    ====================================================================== -->
-    <aside id="list-pane" class="w-full md:w-80 lg:w-96 bg-white border-r border-slate-200 flex flex-col h-full shrink-0 transition-all">
-      <!-- Header Elenco -->
-      <header class="px-4 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-sm">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
-            </svg>
-          </div>
-          <div>
-            <h1 class="font-bold text-lg leading-tight text-slate-900">VoiceNotes</h1>
-            <p class="text-[11px] text-slate-500">100% Locale · Offline</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-1.5">
-          <!-- Importa file audio dal dispositivo -->
-          <label for="import-audio-input" title="Importa audio dal dispositivo" class="p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 active:bg-slate-200 cursor-pointer transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-            </svg>
-          </label>
-          <input id="import-audio-input" type="file" accept="audio/*" class="hidden" />
-
-          <!-- Impostazioni -->
-          <button id="open-settings-btn-list" title="Impostazioni" class="p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          </button>
-        </div>
-      </header>
-
-      <!-- Barra di ricerca -->
-      <div class="p-3 border-b border-slate-100">
-        <div class="relative">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-          </svg>
-          <input
-            id="search-input"
-            type="search"
-            placeholder="Cerca nelle registrazioni…"
-            class="w-full pl-10 pr-8 py-2.5 bg-slate-100 border border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-sm outline-none transition"
-          />
-          <button id="clear-search-btn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
-            ✕
-          </button>
-        </div>
-      </div>
-
-      <!-- Lista registrazioni -->
-      <div id="recordings-list" class="flex-1 overflow-y-auto divide-y divide-slate-100">
-        <!-- Popolato dinamicamente via JS -->
-      </div>
-
-      <!-- Pulsante Registra fisso in basso (Mobile & Tablet) -->
-      <div class="p-3 bg-white border-t border-slate-200 md:hidden">
-        <button id="mobile-record-start-btn" class="w-full py-3.5 px-5 rounded-2xl bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-semibold text-base shadow-md shadow-red-600/20 flex items-center justify-center gap-2.5 transition">
-          <span class="w-3.5 h-3.5 rounded-full bg-white inline-block"></span>
-          <span>Nuova Registrazione</span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- =====================================================================
-         PANNELLO DESTRO: Editor, Registratore, Player, Trascrizione
-    ====================================================================== -->
-    <main id="editor-pane" class="hidden md:flex flex-1 flex-col h-full bg-slate-50 min-w-0">
-
-      <!-- Top Bar Controlli Registrazione & Navigazione -->
-      <div class="bg-white border-b border-slate-200 px-3 sm:px-5 py-3 flex items-center gap-2.5">
-        <!-- Indietro (solo Smartphone) -->
-        <button id="back-to-list-btn" class="md:hidden p-2.5 -ml-1 rounded-xl text-slate-700 hover:bg-slate-100 active:bg-slate-200 flex items-center gap-1 font-medium text-sm">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-          </svg>
-          <span>Elenco</span>
-        </button>
-
-        <!-- Pulsante Principale Registra / Stop -->
-        <button id="record-btn" class="flex-1 py-3 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold text-sm sm:text-base flex items-center justify-center gap-2.5 transition active:scale-[0.99]">
-          <span id="record-dot" class="w-3 h-3 rounded-full bg-red-600 inline-block"></span>
-          <span id="record-btn-label">Registra</span>
-          <span id="record-timer" class="hidden font-mono text-xs bg-black/15 px-2 py-0.5 rounded-md">00:00</span>
-        </button>
-
-        <!-- Impostazioni (Desktop/Tablet) -->
-        <button id="open-settings-btn-editor" class="hidden md:flex items-center gap-2 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span>Impostazioni</span>
-        </button>
-      </div>
-
-      <!-- Barra Livello Microfono Live -->
-      <div class="w-full h-1.5 bg-slate-200 overflow-hidden">
-        <div id="mic-level-bar" class="h-full w-0 bg-emerald-500 transition-all duration-75"></div>
-      </div>
-
-      <!-- Area Titolo e Testo Trascrizione -->
-      <div class="flex-1 flex flex-col p-3 sm:p-5 gap-3 overflow-hidden">
-        <input
-          id="title-input"
-          type="text"
-          placeholder="Titolo registrazione"
-          disabled
-          class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-blue-500 rounded-xl font-semibold text-base sm:text-lg text-slate-900 outline-none disabled:bg-slate-100 disabled:text-slate-400 transition select-text"
-        />
-
-        <textarea
-          id="text-input"
-          readonly
-          placeholder="Seleziona una registrazione dall'elenco o premi «Registra»."
-          class="flex-1 w-full p-4 bg-white border border-slate-200 focus:border-blue-500 rounded-2xl text-base leading-relaxed text-slate-800 outline-none resize-none shadow-sm transition select-text"
-        ></textarea>
-
-        <!-- Barra Avanzamento Download Modello / Trascrizione Whisper -->
-        <div id="transcribe-progress-box" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2 text-xs sm:text-sm font-medium text-blue-900">
-            <span id="transcribe-status-label" class="truncate">Preparazione modello Whisper…</span>
-            <div class="flex items-center gap-2 shrink-0">
-              <span id="transcribe-pct" class="font-mono">0%</span>
-              <button id="cancel-transcribe-btn" class="px-3 py-1 rounded-lg bg-white border border-blue-300 text-blue-800 hover:bg-blue-100 text-xs font-semibold">
-                Annulla
-              </button>
-            </div>
-          </div>
-          <div class="w-full h-2 bg-blue-200 rounded-full overflow-hidden">
-            <div id="transcribe-progress-bar" class="h-full w-0 bg-blue-600 transition-all duration-200"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Player Audio -->
-      <div class="bg-white border-t border-slate-200 px-3 sm:px-5 py-2.5 flex items-center gap-2.5">
-        <button id="play-btn" disabled class="w-11 h-11 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white flex items-center justify-center shrink-0 transition active:scale-95">
-          <svg id="play-icon" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M8 5v14l11-7z" />
-          </svg>
-          <svg id="pause-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-          </svg>
-        </button>
-
-        <input id="seek-slider" type="range" min="0" max="1000" value="0" disabled class="flex-1 min-w-0" />
-
-        <span id="time-display" class="font-mono text-xs text-slate-600 shrink-0">00:00 / 00:00</span>
-
-        <select id="speed-select" disabled title="Velocità di riproduzione" class="px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 outline-none disabled:opacity-50">
-          <option value="0.75">0.75×</option>
-          <option value="1" selected>1×</option>
-          <option value="1.25">1.25×</option>
-          <option value="1.5">1.5×</option>
-          <option value="2">2×</option>
-        </select>
-      </div>
-
-      <!-- Barra Azioni (Trascrivi, Salva nel dispositivo, Copia, Esporta, Elimina) -->
-      <div class="bg-white border-t border-slate-100 px-3 sm:px-5 py-2.5 flex items-center gap-2 overflow-x-auto">
-        <button id="transcribe-btn" disabled class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold text-xs sm:text-sm shrink-0 flex items-center gap-1.5 transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
-          </svg>
-          <span id="transcribe-btn-label">Trascrivi</span>
-        </button>
-
-        <button id="save-btn" disabled title="Salva modifiche nell'app" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 font-medium text-xs sm:text-sm shrink-0 transition">
-          Salva
-        </button>
-
-        <button id="copy-btn" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium text-xs sm:text-sm shrink-0 transition">
-          Copia testo
-        </button>
-
-        <!-- Salva Audio sul dispositivo (WAV / Originale) -->
-        <button id="download-audio-btn" disabled class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 disabled:opacity-40 text-emerald-800 font-medium text-xs sm:text-sm shrink-0 flex items-center gap-1.5 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-          </svg>
-          <span>Salva audio</span>
-        </button>
-
-        <!-- Esporta Testo (.txt) -->
-        <button id="download-txt-btn" disabled class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 font-medium text-xs sm:text-sm shrink-0 transition">
-          Esporta .txt
-        </button>
-
-        <div class="flex-1"></div>
-
-        <button id="delete-btn" disabled class="px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 disabled:opacity-40 text-red-700 font-medium text-xs sm:text-sm shrink-0 transition">
-          Elimina
-        </button>
-      </div>
-
-      <!-- Barra di Stato Inferiore -->
-      <footer class="bg-slate-100 border-t border-slate-200 px-4 py-1.5 flex items-center justify-between text-[11px] text-slate-500">
-        <span id="status-bar-msg" class="truncate">Pronto.</span>
-        <span id="model-badge" class="shrink-0 font-medium text-slate-600">Modello: small (in attesa)</span>
-      </footer>
-    </main>
+<header>
+  <h1>🎙️ VoiceNotes <span class="badge">HD Offline</span></h1>
+  <div style="display:flex; gap:8px;">
+    <label class="icon-btn" title="Importa file audio dal dispositivo">
+      📂 Importa
+      <input type="file" id="importAudioInput" accept="audio/*" hidden />
+    </label>
+    <button class="icon-btn" id="openSettingsBtn">⚙️ Impostazioni</button>
   </div>
+</header>
 
-  <!-- =====================================================================
-       MODALE IMPOSTAZIONI
-  ====================================================================== -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-fade-in">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h2 class="font-bold text-lg text-slate-900">Impostazioni</h2>
-        <button id="close-settings-x" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+<main>
+  <!-- Colonna Sinistra: Registratore + Lista -->
+  <section style="display:flex; flex-direction:column; gap:14px;">
+    <div class="card recorder-box">
+      <div class="timer" id="timer">00:00</div>
+      <canvas id="visualizer" width="300" height="54"></canvas>
+      <div class="rec-controls">
+        <button class="btn btn-rec" id="btnRecord">● Registra</button>
+        <button class="btn btn-pause" id="btnPause" disabled>❚❚ Pausa</button>
+        <button class="btn btn-stop" id="btnStop" disabled>■ Salva Nota</button>
       </div>
-
-      <div class="p-5 flex flex-col gap-4 text-sm">
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Lingua trascrizione</label>
-          <select id="setting-language" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-blue-500">
-            <option value="it">Italiano</option>
-            <option value="en">English</option>
-            <option value="es">Español</option>
-            <option value="fr">Français</option>
-            <option value="de">Deutsch</option>
-            <option value="pt">Português</option>
-            <option value="">Rilevamento automatico</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Modello Whisper (locale sul dispositivo)</label>
-          <select id="setting-model" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-blue-500">
-            <option value="Xenova/whisper-tiny">tiny (~75 MB - velocissimo, ideale per smartphone)</option>
-            <option value="Xenova/whisper-base">base (~145 MB - buon equilibrio velocità/precisione)</option>
-            <option value="Xenova/whisper-small">small (~480 MB - più preciso, consigliato su tablet/PC)</option>
-          </select>
-          <p class="text-xs text-slate-500 mt-1.5">
-            Il modello viene scaricato una sola volta e salvato nella cache del browser per funzionare anche completamente offline.
-          </p>
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Termini utili (opzionale)</label>
-          <input
-            id="setting-prompt"
-            type="text"
-            placeholder="Es.: lezione di diritto privato; usucapione, enfiteusi"
-            class="w-full p-2.5 rounded-xl border border-slate-300 outline-none focus:border-blue-500 select-text"
-          />
-          <p class="text-xs text-slate-500 mt-1">
-            Parole difficili o argomento della registrazione per aiutare il riconoscimento.
-          </p>
-        </div>
-      </div>
-
-      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
-        <button id="cancel-settings-btn" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-medium">
-          Annulla
-        </button>
-        <button id="save-settings-btn" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">
-          Salva
-        </button>
+      <div style="font-size:0.78rem; color:var(--muted);">
+        Cattura vocale non compressa (filtri chiamata disattivati)
       </div>
     </div>
-  </div>
 
-  <!-- =====================================================================
-       FINESTRA DI CONFERMA / AVVISO PERSONALIZZATA (No alert/confirm nativi)
-  ====================================================================== -->
-  <div id="dialog-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 flex flex-col gap-4">
-      <h3 id="dialog-title" class="font-bold text-base text-slate-900">Conferma</h3>
-      <p id="dialog-message" class="text-sm text-slate-600 leading-relaxed"></p>
-      <div class="flex justify-end gap-2">
-        <button id="dialog-cancel-btn" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm">
-          Annulla
-        </button>
-        <button id="dialog-ok-btn" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold text-sm">
-          Conferma
-        </button>
-      </div>
+    <div class="card" style="flex:1;">
+      <input type="search" class="search-input" id="searchInput" placeholder="🔍 Cerca nelle note o trascrizioni..." />
+      <div class="notes-list" id="notesList"></div>
     </div>
+  </section>
+
+  <!-- Colonna Destra: Dettaglio, Player e Trascrizione -->
+  <section class="card">
+    <div class="editor-header">
+      <input type="text" class="title-input" id="noteTitle" placeholder="Seleziona o registra una nota..." disabled />
+      <button class="btn btn-secondary" id="btnDelete" disabled title="Elimina nota">🗑️</button>
+    </div>
+
+    <div class="audio-bar">
+      <audio id="audioPlayer" controls></audio>
+      <label style="font-size:0.85rem; color:var(--muted);">Velocità:</label>
+      <select id="speedSelect">
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1.0x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2">2.0x</option>
+      </select>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-primary" id="btnTranscribe" disabled>✨ Trascrivi con Whisper</button>
+      <button class="btn btn-secondary" id="btnDownloadAudio" disabled>💾 Salva Audio (.wav)</button>
+      <button class="btn btn-secondary" id="btnDownloadTxt" disabled>📄 Esporta .txt</button>
+      <button class="btn btn-secondary" id="btnCopy" disabled>📋 Copia testo</button>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-bar">
+      <span id="statusText">Pronto.</span>
+      <span id="saveIndicator"></span>
+    </div>
+
+    <textarea id="transcript" placeholder="La trascrizione comparirà qui. Puoi modificarla liberamente: ogni modifica viene salvata automaticamente..." disabled></textarea>
+  </section>
+</main>
+
+<!-- Finestra Impostazioni -->
+<dialog id="settingsDialog">
+  <h3 style="margin-top:0;">⚙️ Impostazioni Qualità & Modello</h3>
+
+  <div class="field">
+    <label for="modelSelect">Modello Whisper (Quantizzazione Alta Fedeltà q8)</label>
+    <select id="modelSelect">
+      <option value="Xenova/whisper-base">Whisper Base (~140 MB — Consigliato Tablet)</option>
+      <option value="Xenova/whisper-small">Whisper Small (~460 MB — Massima Precisione, richiede 4+ GB RAM)</option>
+      <option value="Xenova/whisper-tiny">Whisper Tiny (~75 MB — Ultra Veloce, meno preciso)</option>
+    </select>
   </div>
 
-  <!-- =====================================================================
-       LOGICA APPLICAZIONE (IndexedDB + Audio Recorder + Whisper Web Worker)
-  ====================================================================== -->
-  <script type="module">
-    // -----------------------------------------------------------------------
-    // 1. COSTANTI & IMPOSTAZIONI
-    // -----------------------------------------------------------------------
-    const SAMPLE_RATE = 16000;
-    const PARAGRAPH_GAP_S = 2.0;      // pausa >= 2s crea un nuovo paragrafo (come app desktop)
-    const SILENT_MIC_WARN_S = 10.0;   // avviso se microfono muto per 10s
-    const DB_NAME = "VoiceNotesLocalDB";
-    const DB_VERSION = 1;
+  <div class="field">
+    <label for="langSelect">Lingua parlata</label>
+    <select id="langSelect">
+      <option value="italian" selected>Italiano (forzato — evita errori di rilevamento)</option>
+      <option value="english">Inglese</option>
+      <option value="auto">Rilevamento automatico</option>
+    </select>
+  </div>
 
-    const DEFAULT_SETTINGS = {
-      language: "it",
-      model: "Xenova/whisper-base",
-      prompt: "",
-    };
+  <div class="field">
+    <label for="contextPrompt">Parole chiave / Contesto (aiuta Whisper con termini tecnici)</label>
+    <textarea id="contextPrompt" rows="2" placeholder="Es: Analisi Matematica, integrale improprio, polinomio di Taylor, Lagrange, matrici..."></textarea>
+  </div>
 
-    function loadSettings() {
-      try {
-        const saved = JSON.parse(localStorage.getItem("voicenotes_settings") || "{}");
-        return { ...DEFAULT_SETTINGS, ...saved };
-      } catch {
-        return { ...DEFAULT_SETTINGS };
-      }
-    }
+  <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+    <button class="btn btn-secondary" id="closeSettingsBtn">Chiudi</button>
+    <button class="btn btn-primary" id="saveSettingsBtn">Salva impostazioni</button>
+  </div>
+</dialog>
 
-    function saveSettings(s) {
-      localStorage.setItem("voicenotes_settings", JSON.stringify(s));
-    }
+<script type="module">
+  // --- CONFIGURAZIONE & STATO ---
+  const DB_NAME = 'VoiceNotesHD_DB';
+  const STORE_NAME = 'notes';
+  let db = null;
+  let notes = [];
+  let activeNoteId = null;
+  let saveTimeout = null;
 
-    let settings = loadSettings();
+  const settings = {
+    model: localStorage.getItem('vn_model') || 'Xenova/whisper-base',
+    language: localStorage.getItem('vn_lang') || 'italian',
+    contextPrompt: localStorage.getItem('vn_prompt') || ''
+  };
 
-    // -----------------------------------------------------------------------
-    // 2. DATABASE LOCALE INDEXEDDB (Archivio Note + Buffer Crash Recovery)
-    // -----------------------------------------------------------------------
-    let db = null;
+  // --- ELEMENTI DOM ---
+  const btnRecord = document.getElementById('btnRecord');
+  const btnPause = document.getElementById('btnPause');
+  const btnStop = document.getElementById('btnStop');
+  const timerEl = document.getElementById('timer');
+  const canvas = document.getElementById('visualizer');
+  const canvasCtx = canvas.getContext('2d');
+  const notesListEl = document.getElementById('notesList');
+  const searchInput = document.getElementById('searchInput');
+  const noteTitleEl = document.getElementById('noteTitle');
+  const audioPlayer = document.getElementById('audioPlayer');
+  const speedSelect = document.getElementById('speedSelect');
+  const transcriptEl = document.getElementById('transcript');
+  const statusText = document.getElementById('statusText');
+  const saveIndicator = document.getElementById('saveIndicator');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressFill = document.getElementById('progressFill');
 
-    function openDatabase() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains("recordings")) {
-            database.createObjectStore("recordings", { keyPath: "id", autoIncrement: true });
-          }
-          // Store per salvataggio incrementale dei blocchi audio (recupero post-crash)
-          if (!database.objectStoreNames.contains("pcm_crash_buffer")) {
-            database.createObjectStore("pcm_crash_buffer", { keyPath: "id", autoIncrement: true });
-          }
-        };
-        req.onsuccess = () => {
-          db = req.result;
-          resolve(db);
-        };
-        req.onerror = () => reject(req.error);
-      });
-    }
+  const btnTranscribe = document.getElementById('btnTranscribe');
+  const btnDownloadAudio = document.getElementById('btnDownloadAudio');
+  const btnDownloadTxt = document.getElementById('btnDownloadTxt');
+  const btnCopy = document.getElementById('btnCopy');
+  const btnDelete = document.getElementById('btnDelete');
 
-    function dbAddRecording(rec) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction("recordings", "readwrite");
-        const req = tx.objectStore("recordings").add(rec);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function dbUpdateRecording(id, updates) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction("recordings", "readwrite");
-        const store = tx.objectStore("recordings");
-        const getReq = store.get(id);
-        getReq.onsuccess = () => {
-          const item = getReq.result;
-          if (!item) return resolve(null);
-          Object.assign(item, updates);
-          const putReq = store.put(item);
-          putReq.onsuccess = () => resolve(item);
-          putReq.onerror = () => reject(putReq.error);
-        };
-        getReq.onerror = () => reject(getReq.error);
-      });
-    }
-
-    function dbGetRecording(id) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction("recordings", "readonly");
-        const req = tx.objectStore("recordings").get(id);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function dbGetAllRecordings(query = "") {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction("recordings", "readonly");
-        const req = tx.objectStore("recordings").getAll();
-        req.onsuccess = () => {
-          let list = req.result || [];
-          list.sort((a, b) => b.id - a.id);
-          if (query) {
-            const q = query.toLowerCase();
-            list = list.filter(
-              (r) => r.title.toLowerCase().includes(q) || (r.text && r.text.toLowerCase().includes(q))
-            );
-          }
-          resolve(list);
-        };
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function dbDeleteRecording(id) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction("recordings", "readwrite");
-        const req = tx.objectStore("recordings").delete(id);
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    // Buffer di emergenza durante la registrazione (equivalente del .pcm su disco)
-    function bufferAppendChunk(int16Array, meta) {
-      if (!db) return;
-      const tx = db.transaction("pcm_crash_buffer", "readwrite");
-      tx.objectStore("pcm_crash_buffer").add({
-        samples: int16Array,
-        title: meta.title,
-        startedAt: meta.startedAt,
-      });
-    }
-
-    function bufferClear() {
-      if (!db) return Promise.resolve();
-      return new Promise((resolve) => {
-        const tx = db.transaction("pcm_crash_buffer", "readwrite");
-        tx.objectStore("pcm_crash_buffer").clear();
-        tx.oncomplete = () => resolve();
-      });
-    }
-
-    async function recoverOrphanRecording() {
-      const chunks = await new Promise((resolve) => {
-        const tx = db.transaction("pcm_crash_buffer", "readonly");
-        const req = tx.objectStore("pcm_crash_buffer").getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => resolve([]);
-      });
-
-      if (chunks.length === 0) return false;
-
-      let totalLen = 0;
-      for (const c of chunks) totalLen += c.samples.length;
-
-      // Meno di 1 secondo: scarta
-      if (totalLen < SAMPLE_RATE) {
-        await bufferClear();
-        return false;
-      }
-
-      const merged = new Int16Array(totalLen);
-      let offset = 0;
-      for (const c of chunks) {
-        merged.set(c.samples, offset);
-        offset += c.samples.length;
-      }
-
-      const duration = totalLen / SAMPLE_RATE;
-      const wavBlob = encodeWavBlob(merged, SAMPLE_RATE);
-      const startedStr = chunks[0].startedAt || formatNow();
-      await dbAddRecording({
-        title: "Registrazione recuperata " + startedStr,
-        created_at: startedStr,
-        audio_blob: wavBlob,
-        mime_type: "audio/wav",
-        duration,
-        text: "",
-      });
-      await bufferClear();
-      return true;
-    }
-
-    // -----------------------------------------------------------------------
-    // 3. CODIFICA WAV & DECODIFICA AUDIO A 16 kHz PER WHISPER
-    // -----------------------------------------------------------------------
-    function encodeWavBlob(int16Samples, sampleRate = SAMPLE_RATE) {
-      const byteLength = int16Samples.length * 2;
-      const buffer = new ArrayBuffer(44 + byteLength);
-      const view = new DataView(buffer);
-
-      const writeStr = (offset, str) => {
-        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-      };
-
-      writeStr(0, "RIFF");
-      view.setUint32(4, 36 + byteLength, true);
-      writeStr(8, "WAVE");
-      writeStr(12, "fmt ");
-      view.setUint32(16, 16, true);           // PCM
-      view.setUint16(20, 1, true);            // Linear quantization
-      view.setUint16(22, 1, true);            // Mono
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);           // 16-bit
-      writeStr(36, "data");
-      view.setUint32(40, byteLength, true);
-
-      const out = new Int16Array(buffer, 44);
-      out.set(int16Samples);
-      return new Blob([buffer], { type: "audio/wav" });
-    }
-
-    async function decodeBlobTo16kFloat32(blob) {
-      const arrayBuf = await blob.arrayBuffer();
-      const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const decoded = await tempCtx.decodeAudioData(arrayBuf);
-      await tempCtx.close();
-
-      // Ricampionamento pulito tramite OfflineAudioContext a 16000 Hz mono
-      const targetLen = Math.ceil(decoded.duration * SAMPLE_RATE);
-      const offlineCtx = new OfflineAudioContext(1, targetLen, SAMPLE_RATE);
-      const src = offlineCtx.createBufferSource();
-      src.buffer = decoded;
-      src.connect(offlineCtx.destination);
-      src.start(0);
-      const rendered = await offlineCtx.startRendering();
-      const floatData = rendered.getChannelData(0);
-
-      // Normalizzazione guadagno per registrazioni a volume basso (come app desktop)
-      let peak = 0;
-      for (let i = 0; i < floatData.length; i++) {
-        const abs = Math.abs(floatData[i]);
-        if (abs > peak) peak = abs;
-      }
-      if (peak > 0.005 && peak < 0.3) {
-        const gain = Math.min(10.0, 0.9 / peak);
-        for (let i = 0; i < floatData.length; i++) floatData[i] *= gain;
-      }
-      return floatData;
-    }
-
-    // -----------------------------------------------------------------------
-    // 4. WEB WORKER PER WHISPER (Transformers.js 100% nel browser)
-    // -----------------------------------------------------------------------
-    const workerCode = `
-      import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0";
-
-      // Usa la cache del browser per funzionamento offline dopo il primo download
-      env.allowLocalModels = false;
-      env.useBrowserCache = true;
-
-      let transcriber = null;
-      let loadedModelId = null;
-
-      self.onmessage = async (e) => {
-        const { type, modelId, audio, language, prompt } = e.data;
-
-        if (type === "transcribe") {
-          try {
-            if (!transcriber || loadedModelId !== modelId) {
-              self.postMessage({ type: "model_loading", modelId });
-              transcriber = await pipeline("automatic-speech-recognition", modelId, {
-                dtype: "q8",
-                device: "wasm",
-                progress_callback: (info) => {
-                  if (info.status === "progress" && info.total) {
-                    const pct = Math.round((info.loaded / info.total) * 100);
-                    self.postMessage({ type: "download_progress", progress: pct, file: info.file || "" });
-                  }
-                }
-              });
-              loadedModelId = modelId;
-              self.postMessage({ type: "model_ready", modelId });
-            }
-
-            self.postMessage({ type: "transcribe_started" });
-
-            const options = {
-              chunk_length_s: 30,
-              stride_length_s: 5,
-              return_timestamps: true,
-              task: "transcribe",
-            };
-            if (language) options.language = language;
-            if (prompt) options.initial_prompt = prompt;
-
-            const result = await transcriber(audio, options);
-            self.postMessage({ type: "transcribe_done", result });
-          } catch (err) {
-            self.postMessage({ type: "error", message: err?.message || String(err) });
-          }
+  // --- INDEXEDDB ---
+  function initDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const database = e.target.result;
+        if (!database.objectStoreNames.contains(STORE_NAME)) {
+          database.createObjectStore(STORE_NAME, { keyPath: 'id' });
         }
       };
-    `;
+      req.onsuccess = () => { db = req.result; resolve(db); };
+      req.onerror = () => reject(req.error);
+    });
+  }
 
-    let whisperWorker = null;
-    let isTranscribing = false;
-    let transcriptionCancelled = false;
-
-    function createWhisperWorker() {
-      if (whisperWorker) whisperWorker.terminate();
-      const blob = new Blob([workerCode], { type: "application/javascript" });
-      whisperWorker = new Worker(URL.createObjectURL(blob), { type: "module" });
-    }
-
-    // -----------------------------------------------------------------------
-    // 5. STATO UI & ELEMENTI DOM
-    // -----------------------------------------------------------------------
-    const $ = (id) => document.getElementById(id);
-
-    let currentId = null;
-    let isRecording = false;
-    let recAudioCtx = null;
-    let recStream = null;
-    let recProcessor = null;
-    let recordedChunks = [];
-    let recordedSamplesCount = 0;
-    let recStartTime = 0;
-    let recTimerInterval = null;
-    let pendingTitle = "";
-    let quietSeconds = 0;
-    let quietWarned = false;
-
-    let autosaveTimer = null;
-    let backupText = "";
-    const audioPlayer = new Audio();
-
-    function setStatus(msg) {
-      $("status-bar-msg").textContent = msg;
-    }
-
-    function updateModelBadge(text) {
-      $("model-badge").textContent = text;
-    }
-
-    function formatTime(sec) {
-      const s = Math.max(0, Math.floor(sec || 0));
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const r = s % 60;
-      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
-      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
-    }
-
-    function formatNow() {
-      const d = new Date();
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function safeFilename(name) {
-      return (name || "registrazione").replace(/[^\w\- ]/g, "").trim() || "registrazione";
-    }
-
-    function showDialog({ title, message, okText = "Conferma", showCancel = true }) {
-      return new Promise((resolve) => {
-        $("dialog-title").textContent = title;
-        $("dialog-message").textContent = message;
-        $("dialog-ok-btn").textContent = okText;
-        $("dialog-cancel-btn").classList.toggle("hidden", !showCancel);
-        $("dialog-modal").classList.remove("hidden");
-
-        const cleanup = (val) => {
-          $("dialog-modal").classList.add("hidden");
-          $("dialog-ok-btn").onclick = null;
-          $("dialog-cancel-btn").onclick = null;
-          resolve(val);
-        };
-        $("dialog-ok-btn").onclick = () => cleanup(true);
-        $("dialog-cancel-btn").onclick = () => cleanup(false);
-      });
-    }
-
-    // Navigazione responsive Smartphone <-> Tablet
-    function openEditorMobile() {
-      $("list-pane").classList.add("hidden");
-      $("list-pane").classList.remove("flex");
-      $("editor-pane").classList.remove("hidden");
-      $("editor-pane").classList.add("flex");
-    }
-
-    function backToListMobile() {
-      if (isRecording || isTranscribing) return;
-      $("editor-pane").classList.add("hidden");
-      $("editor-pane").classList.remove("flex");
-      $("list-pane").classList.remove("hidden");
-      $("list-pane").classList.add("flex");
-    }
-
-    function syncControls() {
-      const hasRec = currentId !== null && !isRecording;
-      const busy = isRecording || isTranscribing;
-
-      $("record-btn").disabled = isTranscribing;
-      $("record-btn-label").textContent = isRecording ? "Stop e Salva" : "Registra";
-      $("record-timer").classList.toggle("hidden", !isRecording);
-
-      if (isRecording) {
-        $("record-btn").className = "flex-1 py-3 px-4 rounded-xl bg-red-600 text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-md transition";
-        $("record-dot").className = "w-3 h-3 rounded-full bg-white rec-dot-pulse inline-block";
-      } else {
-        $("record-btn").className = "flex-1 py-3 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold text-sm sm:text-base flex items-center justify-center gap-2.5 transition active:scale-[0.99]";
-        $("record-dot").className = "w-3 h-3 rounded-full bg-red-600 inline-block";
-      }
-
-      $("title-input").disabled = !(isRecording || hasRec);
-      $("text-input").readOnly = !hasRec || isTranscribing;
-
-      $("play-btn").disabled = !hasRec;
-      $("seek-slider").disabled = !hasRec;
-      $("speed-select").disabled = !hasRec;
-
-      $("transcribe-btn").disabled = !hasRec || isTranscribing;
-      $("transcribe-btn-label").textContent = $("text-input").value.trim() ? "Ritrascrivi" : "Trascrivi";
-
-      $("save-btn").disabled = !hasRec || isTranscribing;
-      $("download-audio-btn").disabled = !hasRec || isTranscribing;
-      $("download-txt-btn").disabled = !hasRec || isTranscribing;
-      $("delete-btn").disabled = !hasRec || isTranscribing;
-      $("back-to-list-btn").disabled = busy;
-    }
-
-    // -----------------------------------------------------------------------
-    // 6. GESTIONE ELENCO & EDITOR
-    // -----------------------------------------------------------------------
-    async function refreshList(selectId = null) {
-      const q = $("search-input").value.trim();
-      $("clear-search-btn").classList.toggle("hidden", !q);
-      const items = await dbGetAllRecordings(q);
-      const container = $("recordings-list");
-      container.innerHTML = "";
-
-      if (items.length === 0) {
-        container.innerHTML = `
-          <div class="p-8 text-center text-slate-400 text-sm">
-            ${q ? "Nessun risultato trovato." : "Nessuna registrazione.<br/>Premi «Registra» per iniziare."}
-          </div>`;
-        return;
-      }
-
-      for (const rec of items) {
-        const active = rec.id === (selectId ?? currentId);
-        const div = document.createElement("div");
-        div.className = `px-4 py-3.5 cursor-pointer transition active:bg-slate-100 ${
-          active ? "bg-blue-50/90 border-l-4 border-l-blue-600" : "hover:bg-slate-50"
-        }`;
-        const preview = rec.text ? rec.text.slice(0, 75).replace(/\n/g, " ") : "Nessuna trascrizione";
-        div.innerHTML = `
-          <div class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(rec.title)}</div>
-          <div class="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
-            <span>${rec.created_at}</span>
-            <span>·</span>
-            <span class="font-mono">${formatTime(rec.duration)}</span>
-          </div>
-          <div class="text-xs text-slate-400 truncate mt-1">${escapeHtml(preview)}</div>
-        `;
-        div.onclick = () => selectRecording(rec.id);
-        container.appendChild(div);
-      }
-
-      if (selectId !== null) {
-        await selectRecording(selectId);
-      }
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-
-    async function selectRecording(id) {
-      if (isRecording || isTranscribing) return;
-      await saveCurrent();
-      const rec = await dbGetRecording(id);
-      if (!rec) return;
-
-      audioPlayer.pause();
-      if (audioPlayer.src && audioPlayer.src.startsWith("blob:")) {
-        URL.revokeObjectURL(audioPlayer.src);
-      }
-
-      currentId = rec.id;
-      $("title-input").value = rec.title;
-      $("text-input").value = rec.text || "";
-
-      if (rec.audio_blob) {
-        audioPlayer.src = URL.createObjectURL(rec.audio_blob);
-        audioPlayer.playbackRate = parseFloat($("speed-select").value);
-      } else {
-        audioPlayer.removeAttribute("src");
-      }
-
-      $("seek-slider").value = 0;
-      $("time-display").textContent = `00:00 / ${formatTime(rec.duration)}`;
-      updatePlayIcon(false);
-      syncControls();
-      openEditorMobile();
-      await refreshList();
-    }
-
-    async function saveCurrent() {
-      clearTimeout(autosaveTimer);
-      if (currentId === null || isRecording || isTranscribing) return;
-      const title = $("title-input").value.trim() || "Senza titolo";
-      const text = $("text-input").value;
-      await dbUpdateRecording(currentId, { title, text });
-    }
-
-    function onEditorInput() {
-      $("transcribe-btn-label").textContent = $("text-input").value.trim() ? "Ritrascrivi" : "Trascrivi";
-      if (currentId !== null && !isRecording && !isTranscribing) {
-        clearTimeout(autosaveTimer);
-        autosaveTimer = setTimeout(async () => {
-          await saveCurrent();
-          await refreshList();
-        }, 1200);
-      }
-    }
-
-    // -----------------------------------------------------------------------
-    // 7. REGISTRAZIONE MICROFONO (Web Audio API + Ricampionamento 16kHz + Crash Buffer)
-    // -----------------------------------------------------------------------
-    function downsampleFloatToInt16(floatBuffer, inputRate) {
-      if (inputRate === SAMPLE_RATE) {
-        const out = new Int16Array(floatBuffer.length);
-        for (let i = 0; i < floatBuffer.length; i++) {
-          out[i] = Math.max(-32768, Math.min(32767, floatBuffer[i] * 32767));
-        }
-        return out;
-      }
-      const ratio = inputRate / SAMPLE_RATE;
-      const newLen = Math.floor(floatBuffer.length / ratio);
-      const out = new Int16Array(newLen);
-      for (let i = 0; i < newLen; i++) {
-        const start = Math.floor(i * ratio);
-        const end = Math.min(floatBuffer.length, Math.floor((i + 1) * ratio));
-        let sum = 0;
-        let count = 0;
-        for (let j = start; j < end; j++) {
-          sum += floatBuffer[j];
-          count++;
-        }
-        const sample = count > 0 ? sum / count : floatBuffer[start];
-        out[i] = Math.max(-32768, Math.min(32767, sample * 32767));
-      }
-      return out;
-    }
-
-    async function toggleRecording() {
-      if (!isRecording) {
-        await startRecording();
-      } else {
-        await stopRecording();
-      }
-    }
-
-    async function startRecording() {
-      if (isTranscribing) return;
-      await saveCurrent();
-      audioPlayer.pause();
-
-      try {
-        recStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          },
-        });
-      } catch (err) {
-        await showDialog({
-          title: "Microfono non accessibile",
-          message: "Consenti l'accesso al microfono nelle impostazioni del browser (richiede HTTPS o localhost).\n\nDettaglio: " + err.message,
-          okText: "Ho capito",
-          showCancel: false,
-        });
-        return;
-      }
-
-      await bufferClear();
-      recordedChunks = [];
-      recordedSamplesCount = 0;
-      quietSeconds = 0;
-      quietWarned = false;
-
-      currentId = null;
-      isRecording = true;
-      const startedStr = formatNow();
-      pendingTitle = "Registrazione " + startedStr;
-      $("title-input").value = pendingTitle;
-      $("text-input").value = "";
-      $("text-input").placeholder = "Registrazione in corso… Premi «Stop e Salva», poi «Trascrivi».";
-      openEditorMobile();
-      syncControls();
-
-      recStartTime = performance.now();
-      $("record-timer").textContent = "00:00";
-      recTimerInterval = setInterval(() => {
-        const elapsed = (performance.now() - recStartTime) / 1000;
-        $("record-timer").textContent = formatTime(elapsed);
-      }, 500);
-
-      recAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const source = recAudioCtx.createMediaStreamSource(recStream);
-      recProcessor = recAudioCtx.createScriptProcessor(4096, 1, 1);
-
-      let pendingBuffer = [];
-      let pendingSamples = 0;
-
-      recProcessor.onaudioprocess = (e) => {
-        if (!isRecording) return;
-        const input = e.inputBuffer.getChannelData(0);
-        const int16 = downsampleFloatToInt16(input, recAudioCtx.sampleRate);
-        if (int16.length === 0) return;
-
-        recordedChunks.push(int16);
-        recordedSamplesCount += int16.length;
-
-        // Calcolo livello microfono (dB -> 0-100%) & rilevamento silenzio
-        let peak = 0;
-        for (let i = 0; i < int16.length; i++) {
-          const v = Math.abs(int16[i]);
-          if (v > peak) peak = v;
-        }
-        const db = 20 * Math.log10(Math.max(peak, 1) / 32768);
-        const pct = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
-        $("mic-level-bar").style.width = `${pct}%`;
-
-        const blockSec = int16.length / SAMPLE_RATE;
-        if (peak < 20) {
-          quietSeconds += blockSec;
-          if (quietSeconds >= SILENT_MIC_WARN_S && !quietWarned) {
-            quietWarned = true;
-            setStatus("Il microfono sembra silenzioso: controlla che non sia muto.");
-          }
-        } else {
-          quietSeconds = 0;
-          quietWarned = false;
-        }
-
-        // Salva nel buffer IndexedDB ogni ~3 secondi per recupero post-crash
-        pendingBuffer.push(int16);
-        pendingSamples += int16.length;
-        if (pendingSamples >= SAMPLE_RATE * 3) {
-          const merged = new Int16Array(pendingSamples);
-          let off = 0;
-          for (const b of pendingBuffer) { merged.set(b, off); off += b.length; }
-          bufferAppendChunk(merged, {
-            title: $("title-input").value.trim() || pendingTitle,
-            startedAt: startedStr,
-          });
-          pendingBuffer = [];
-          pendingSamples = 0;
-        }
+  function getAllNotes() {
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => {
+        const list = req.result || [];
+        list.sort((a, b) => b.createdAt - a.createdAt);
+        resolve(list);
       };
+    });
+  }
 
-      source.connect(recProcessor);
-      recProcessor.connect(recAudioCtx.destination);
-      setStatus("Registrazione in corso…");
+  function putNote(note) {
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(note);
+      tx.oncomplete = () => resolve();
+    });
+  }
+
+  function removeNote(id) {
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+      tx.oncomplete = () => resolve();
+    });
+  }
+
+  // --- REGISTRAZIONE AUDIO AD ALTA FEDELTÀ ---
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let audioStream = null;
+  let audioCtx = null;
+  let analyser = null;
+  let animId = null;
+  let startTime = 0;
+  let elapsedBeforePause = 0;
+  let timerInterval = null;
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(Math.floor(sec % 60)).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function drawVisualizer() {
+    if (!analyser) return;
+    const bufferLength = analyser.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+    analyser.getByteTimeDomainData(dataArray);
+
+    canvasCtx.fillStyle = '#0f172a';
+    canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+    canvasCtx.lineWidth = 2;
+    canvasCtx.strokeStyle = '#3b82f6';
+    canvasCtx.beginPath();
+
+    const sliceWidth = canvas.width / bufferLength;
+    let x = 0;
+    for (let i = 0; i < bufferLength; i++) {
+      const v = dataArray[i] / 128.0;
+      const y = (v * canvas.height) / 2;
+      if (i === 0) canvasCtx.moveTo(x, y);
+      else canvasCtx.lineTo(x, y);
+      x += sliceWidth;
     }
+    canvasCtx.lineTo(canvas.width, canvas.height / 2);
+    canvasCtx.stroke();
+    animId = requestAnimationFrame(drawVisualizer);
+  }
 
-    async function stopRecording() {
-      isRecording = false;
-      clearInterval(recTimerInterval);
-      $("mic-level-bar").style.width = "0%";
+  btnRecord.onclick = async () => {
+    try {
+      // Disattiviamo i filtri di chiamata telefonica che tagliano le consonanti su tablet/smartphone
+      audioStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          channelCount: 1,
+          sampleRate: 48000
+        }
+      });
 
-      if (recProcessor) { recProcessor.disconnect(); recProcessor = null; }
-      if (recAudioCtx) { await recAudioCtx.close(); recAudioCtx = null; }
-      if (recStream) { recStream.getTracks().forEach((t) => t.stop()); recStream = null; }
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioCtx.createMediaStreamSource(audioStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+      source.connect(analyser);
+      drawVisualizer();
 
-      await bufferClear();
+      audioChunks = [];
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
 
-      const duration = recordedSamplesCount / SAMPLE_RATE;
-      if (duration < 0.5) {
-        $("title-input").value = "";
-        $("text-input").value = "";
-        $("text-input").placeholder = "Seleziona una registrazione o premi «Registra».";
-        syncControls();
-        setStatus("Registrazione troppo breve: scartata.");
-        return;
-      }
+      mediaRecorder = mimeType ? new MediaRecorder(audioStream, { mimeType, audioBitsPerSecond: 128000 }) : new MediaRecorder(audioStream);
+      mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+      mediaRecorder.start(500);
 
-      setStatus("Salvataggio audio…");
-      const merged = new Int16Array(recordedSamplesCount);
-      let offset = 0;
-      for (const chunk of recordedChunks) {
-        merged.set(chunk, offset);
-        offset += chunk.length;
-      }
-      recordedChunks = [];
+      elapsedBeforePause = 0;
+      startTime = Date.now();
+      timerInterval = setInterval(() => {
+        const total = elapsedBeforePause + (Date.now() - startTime) / 1000;
+        timerEl.textContent = formatTime(total);
+      }, 250);
 
-      const wavBlob = encodeWavBlob(merged, SAMPLE_RATE);
-      const title = $("title-input").value.trim() || pendingTitle;
-      const newId = await dbAddRecording({
+      btnRecord.disabled = true;
+      btnPause.disabled = false;
+      btnStop.disabled = false;
+      btnPause.textContent = '❚❚ Pausa';
+      statusText.textContent = 'Registrazione in corso...';
+    } catch (err) {
+      alert('Impossibile accedere al microfono: ' + err.message);
+    }
+  };
+
+  btnPause.onclick = () => {
+    if (!mediaRecorder) return;
+    if (mediaRecorder.state === 'recording') {
+      mediaRecorder.pause();
+      elapsedBeforePause += (Date.now() - startTime) / 1000;
+      clearInterval(timerInterval);
+      btnPause.textContent = '▶ Riprendi';
+      statusText.textContent = 'Registrazione in pausa.';
+    } else if (mediaRecorder.state === 'paused') {
+      mediaRecorder.resume();
+      startTime = Date.now();
+      timerInterval = setInterval(() => {
+        const total = elapsedBeforePause + (Date.now() - startTime) / 1000;
+        timerEl.textContent = formatTime(total);
+      }, 250);
+      btnPause.textContent = '❚❚ Pausa';
+      statusText.textContent = 'Registrazione in corso...';
+    }
+  };
+
+  btnStop.onclick = () => {
+    if (!mediaRecorder) return;
+    clearInterval(timerInterval);
+    cancelAnimationFrame(animId);
+
+    mediaRecorder.onstop = async () => {
+      const rawBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+      audioStream.getTracks().forEach(t => t.stop());
+      if (audioCtx) audioCtx.close();
+
+      statusText.textContent = 'Ottimizzazione audio WAV in corso...';
+      const wavBlob = await convertToCleanWav(rawBlob, 16000);
+
+      const now = new Date();
+      const title = `Nota ${now.toLocaleDateString('it-IT')} ${now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
+      const newNote = {
+        id: crypto.randomUUID(),
         title,
-        created_at: formatNow(),
-        audio_blob: wavBlob,
-        mime_type: "audio/wav",
-        duration,
-        text: "",
-      });
-
-      $("search-input").value = "";
-      await refreshList(newId);
-      setStatus("Registrazione salvata. Premi «Trascrivi» per ottenere il testo.");
-    }
-
-    // -----------------------------------------------------------------------
-    // 8. TRASCRIZIONE WHISPER IN BROWSER (Con paragrafi su pause e annullamento)
-    // -----------------------------------------------------------------------
-    async function startTranscription() {
-      if (currentId === null || isRecording || isTranscribing) return;
-      const rec = await dbGetRecording(currentId);
-      if (!rec || !rec.audio_blob) {
-        setStatus("File audio non trovato.");
-        return;
-      }
-
-      if ($("text-input").value.trim()) {
-        const ok = await showDialog({
-          title: "Ritrascrivi",
-          message: "Sostituire il testo attuale con una nuova trascrizione dell'audio? Le correzioni manuali andranno perse.",
-          okText: "Ritrascrivi",
-        });
-        if (!ok) return;
-      }
-
-      await saveCurrent();
-      backupText = $("text-input").value;
-      $("text-input").value = "";
-      isTranscribing = true;
-      transcriptionCancelled = false;
-      syncControls();
-
-      $("transcribe-progress-box").classList.remove("hidden");
-      $("transcribe-progress-bar").style.width = "10%";
-      $("transcribe-pct").textContent = "";
-      $("transcribe-status-label").textContent = "Decodifica audio a 16 kHz…";
-
-      try {
-        const audio16k = await decodeBlobTo16kFloat32(rec.audio_blob);
-        if (transcriptionCancelled) return finishTranscription(true);
-
-        if (!whisperWorker) createWhisperWorker();
-
-        const targetRecId = currentId;
-
-        whisperWorker.onmessage = async (e) => {
-          if (transcriptionCancelled) return;
-          const msg = e.data;
-
-          if (msg.type === "model_loading") {
-            const shortName = settings.model.split("/")[1] || settings.model;
-            $("transcribe-status-label").textContent = `Download modello ${shortName} (solo la 1ª volta)…`;
-            updateModelBadge(`Modello: download ${shortName}…`);
-          } else if (msg.type === "download_progress") {
-            $("transcribe-progress-bar").style.width = `${msg.progress}%`;
-            $("transcribe-pct").textContent = `${msg.progress}%`;
-          } else if (msg.type === "model_ready") {
-            const shortName = settings.model.split("/")[1] || settings.model;
-            updateModelBadge(`Modello: ${shortName} ✓`);
-          } else if (msg.type === "transcribe_started") {
-            $("transcribe-status-label").textContent = "Trascrizione vocale in corso sul dispositivo…";
-            $("transcribe-progress-bar").style.width = "65%";
-            $("transcribe-pct").textContent = "Elaborazione…";
-          } else if (msg.type === "transcribe_done") {
-            const formattedText = formatWhisperChunks(msg.result);
-            if (!formattedText.trim()) {
-              $("text-input").value = backupText;
-              setStatus("Nessun parlato rilevato nell'audio.");
-            } else {
-              $("text-input").value = formattedText;
-              await dbUpdateRecording(targetRecId, { text: formattedText });
-              await refreshList();
-              setStatus("Trascrizione completata.");
-            }
-            finishTranscription(false);
-          } else if (msg.type === "error") {
-            $("text-input").value = backupText;
-            finishTranscription(false);
-            await showDialog({
-              title: "Errore trascrizione",
-              message: "Impossibile completare la trascrizione:\n" + msg.message,
-              okText: "Chiudi",
-              showCancel: false,
-            });
-          }
-        };
-
-        whisperWorker.postMessage({
-          type: "transcribe",
-          modelId: settings.model,
-          audio: audio16k,
-          language: settings.language,
-          prompt: settings.prompt,
-        });
-      } catch (err) {
-        $("text-input").value = backupText;
-        finishTranscription(false);
-        setStatus("Errore decodifica audio: " + err.message);
-      }
-    }
-
-    // Ricostruisce i paragrafi sulle pause >= 2.0 secondi (come PARAGRAPH_GAP_S del codice desktop)
-    function formatWhisperChunks(result) {
-      if (!result) return "";
-      if (!Array.isArray(result.chunks) || result.chunks.length === 0) {
-        return (result.text || "").trim();
-      }
-      const parts = [];
-      let prevEnd = null;
-      for (const ch of result.chunks) {
-        const txt = (ch.text || "").trim();
-        if (!txt) continue;
-        const [start, end] = Array.isArray(ch.timestamp) ? ch.timestamp : [null, null];
-        let sep = "";
-        if (parts.length > 0) {
-          const longPause = prevEnd !== null && start !== null && (start - prevEnd) >= PARAGRAPH_GAP_S;
-          sep = longPause ? "\n\n" : " ";
-        }
-        parts.push(sep + txt);
-        if (typeof end === "number") prevEnd = end;
-      }
-      return parts.join("");
-    }
-
-    function cancelTranscription() {
-      if (!isTranscribing) return;
-      transcriptionCancelled = true;
-      createWhisperWorker(); // termina immediatamente il worker in esecuzione
-      $("text-input").value = backupText;
-      finishTranscription(true);
-      setStatus("Trascrizione annullata: il testo precedente è rimasto.");
-    }
-
-    function finishTranscription(wasCancelled) {
-      isTranscribing = false;
-      $("transcribe-progress-box").classList.add("hidden");
-      syncControls();
-    }
-
-    // -----------------------------------------------------------------------
-    // 9. PLAYER AUDIO (Play/Pausa, Seek, Velocità 0.75x - 2x)
-    // -----------------------------------------------------------------------
-    function updatePlayIcon(playing) {
-      $("play-icon").classList.toggle("hidden", playing);
-      $("pause-icon").classList.toggle("hidden", !playing);
-    }
-
-    audioPlayer.onplay = () => updatePlayIcon(true);
-    audioPlayer.onpause = () => updatePlayIcon(false);
-    audioPlayer.onended = () => {
-      updatePlayIcon(false);
-      $("seek-slider").value = 0;
-    };
-    audioPlayer.ontimeupdate = () => {
-      if (!audioPlayer.duration || isNaN(audioPlayer.duration)) return;
-      const pct = (audioPlayer.currentTime / audioPlayer.duration) * 1000;
-      $("seek-slider").value = pct;
-      $("time-display").textContent = `${formatTime(audioPlayer.currentTime)} / ${formatTime(audioPlayer.duration)}`;
-    };
-
-    $("play-btn").onclick = () => {
-      if (!audioPlayer.src) return;
-      if (audioPlayer.paused) audioPlayer.play();
-      else audioPlayer.pause();
-    };
-
-    $("seek-slider").oninput = (e) => {
-      if (!audioPlayer.duration || isNaN(audioPlayer.duration)) return;
-      audioPlayer.currentTime = (e.target.value / 1000) * audioPlayer.duration;
-    };
-
-    $("speed-select").onchange = (e) => {
-      audioPlayer.playbackRate = parseFloat(e.target.value);
-    };
-
-    // -----------------------------------------------------------------------
-    // 10. SALVATAGGIO SUL DISPOSITIVO, IMPORTAZIONE, COPIA, ELIMINAZIONE
-    // -----------------------------------------------------------------------
-    $("download-audio-btn").onclick = async () => {
-      if (currentId === null) return;
-      const rec = await dbGetRecording(currentId);
-      if (!rec || !rec.audio_blob) return;
-      const ext = rec.mime_type === "audio/mpeg" ? "mp3" : "wav";
-      const url = URL.createObjectURL(rec.audio_blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${safeFilename(rec.title)}.${ext}`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      setStatus("Audio salvato nella cartella Download del dispositivo.");
-    };
-
-    $("download-txt-btn").onclick = () => {
-      if (currentId === null) return;
-      const title = $("title-input").value.trim() || "registrazione";
-      const blob = new Blob([$("text-input").value], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${safeFilename(title)}.txt`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      setStatus("Testo esportato in .txt.");
-    };
-
-    $("copy-btn").onclick = () => {
-      const textArea = $("text-input");
-      textArea.select();
-      document.execCommand("copy");
-      window.getSelection()?.removeAllRanges();
-      setStatus("Testo copiato negli appunti.");
-    };
-
-    $("save-btn").onclick = async () => {
-      await saveCurrent();
-      await refreshList();
-      setStatus("Modifiche salvate nell'app.");
-    };
-
-    $("delete-btn").onclick = async () => {
-      if (currentId === null) return;
-      const rec = await dbGetRecording(currentId);
-      if (!rec) return;
-      const ok = await showDialog({
-        title: "Elimina registrazione",
-        message: `Eliminare "${rec.title}" (audio e testo)? L'operazione non è reversibile.`,
-        okText: "Elimina",
-      });
-      if (!ok) return;
-
-      audioPlayer.pause();
-      await dbDeleteRecording(currentId);
-      currentId = null;
-      $("title-input").value = "";
-      $("text-input").value = "";
-      audioPlayer.removeAttribute("src");
-      syncControls();
-      backToListMobile();
-      await refreshList();
-      setStatus("Registrazione eliminata.");
-    };
-
-    // Importa un file audio già presente sul telefono/tablet
-    $("import-audio-input").onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      e.target.value = "";
-      setStatus("Importazione audio in corso…");
-      try {
-        const arrayBuf = await file.arrayBuffer();
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const decoded = await ctx.decodeAudioData(arrayBuf);
-        await ctx.close();
-
-        const title = file.name.replace(/\.[^/.]+$/, "") || "Audio importato";
-        const newId = await dbAddRecording({
-          title,
-          created_at: formatNow(),
-          audio_blob: file,
-          mime_type: file.type || "audio/wav",
-          duration: decoded.duration,
-          text: "",
-        });
-        await refreshList(newId);
-        setStatus("File audio importato. Premi «Trascrivi» per ottenere il testo.");
-      } catch (err) {
-        await showDialog({
-          title: "Errore importazione",
-          message: "Impossibile leggere il file audio selezionato: " + err.message,
-          okText: "OK",
-          showCancel: false,
-        });
-      }
-    };
-
-    // -----------------------------------------------------------------------
-    // 11. IMPOSTAZIONI & EVENTI VARI
-    // -----------------------------------------------------------------------
-    function openSettingsModal() {
-      $("setting-language").value = settings.language;
-      $("setting-model").value = settings.model;
-      $("setting-prompt").value = settings.prompt;
-      $("settings-modal").classList.remove("hidden");
-    }
-
-    $("open-settings-btn-list").onclick = openSettingsModal;
-    $("open-settings-btn-editor").onclick = openSettingsModal;
-    $("close-settings-x").onclick = () => $("settings-modal").classList.add("hidden");
-    $("cancel-settings-btn").onclick = () => $("settings-modal").classList.add("hidden");
-
-    $("save-settings-btn").onclick = () => {
-      settings = {
-        language: $("setting-language").value,
-        model: $("setting-model").value,
-        prompt: $("setting-prompt").value.trim(),
+        createdAt: Date.now(),
+        duration: timerEl.textContent,
+        audioBlob: wavBlob,
+        transcript: ''
       };
-      saveSettings(settings);
-      const shortName = settings.model.split("/")[1] || settings.model;
-      updateModelBadge(`Modello: ${shortName}`);
-      $("settings-modal").classList.add("hidden");
-      setStatus("Impostazioni salvate.");
+
+      await putNote(newNote);
+      notes.unshift(newNote);
+      renderNotesList();
+      selectNote(newNote.id);
+
+      timerEl.textContent = '00:00';
+      btnRecord.disabled = false;
+      btnPause.disabled = true;
+      btnStop.disabled = true;
+      statusText.textContent = 'Nota salvata. Premi "Trascrivi con Whisper" per convertire in testo.';
     };
 
-    $("record-btn").onclick = toggleRecording;
-    $("mobile-record-start-btn").onclick = startRecording;
-    $("back-to-list-btn").onclick = async () => {
-      await saveCurrent();
-      backToListMobile();
-      await refreshList();
-    };
-    $("transcribe-btn").onclick = startTranscription;
-    $("cancel-transcribe-btn").onclick = cancelTranscription;
-    $("title-input").oninput = onEditorInput;
-    $("text-input").oninput = onEditorInput;
+    mediaRecorder.stop();
+  };
 
-    let searchDebounce = null;
-    $("search-input").oninput = () => {
-      clearTimeout(searchDebounce);
-      searchDebounce = setTimeout(() => refreshList(), 150);
-    };
-    $("clear-search-btn").onclick = () => {
-      $("search-input").value = "";
-      refreshList();
-    };
+  // --- CONVERSIONE DSP PULITA: RICAMPIONAMENTO 16kHz + PASSA-ALTO + NORMALIZZAZIONE ---
+  async function convertToCleanWav(blob, targetRate = 16000) {
+    const arrayBuffer = await blob.arrayBuffer();
+    const decodeCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const decoded = await decodeCtx.decodeAudioData(arrayBuffer);
 
-    // -----------------------------------------------------------------------
-    // 12. AVVIO APPLICAZIONE
-    // -----------------------------------------------------------------------
-    (async function init() {
-      await openDatabase();
-      const shortName = settings.model.split("/")[1] || settings.model;
-      updateModelBadge(`Modello: ${shortName}`);
+    const offlineCtx = new OfflineAudioContext(1, Math.ceil(decoded.duration * targetRate), targetRate);
+    const source = offlineCtx.createBufferSource();
+    source.buffer = decoded;
 
-      const recovered = await recoverOrphanRecording();
-      await refreshList();
-      syncControls();
+    // Filtro passa-alto a 80 Hz per eliminare rimbombi del tavolo/vento
+    const highpass = offlineCtx.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.value = 80;
 
-      if (recovered) {
-        await showDialog({
-          title: "Registrazione recuperata",
-          message: "È stata recuperata una registrazione rimasta interrotta dalla sessione precedente. La trovi in cima all'elenco.",
-          okText: "Perfetto",
-          showCancel: false,
-        });
+    source.connect(highpass);
+    highpass.connect(offlineCtx.destination);
+    source.start(0);
+
+    const rendered = await offlineCtx.startRendering();
+    const samples = rendered.getChannelData(0);
+
+    // Normalizzazione intelligente del volume (porta il picco al 92%)
+    let maxVal = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const abs = Math.abs(samples[i]);
+      if (abs > maxVal) maxVal = abs;
+    }
+    if (maxVal > 0.001) {
+      const gain = 0.92 / maxVal;
+      for (let i = 0; i < samples.length; i++) {
+        samples[i] = Math.max(-1, Math.min(1, samples[i] * gain));
       }
-    })();
-  </script>
+    }
+
+    await decodeCtx.close();
+    return encodeWav(samples, targetRate);
+  }
+
+  function encodeWav(samples, sampleRate) {
+    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buffer);
+    const writeStr = (offset, str) => {
+      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+    };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+
+    let offset = 44;
+    for (let i = 0; i < samples.length; i++, offset += 2) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    }
+    return new Blob([buffer], { type: 'audio/wav' });
+  }
+
+  // --- TRASCRIZIONE WHISPER HD (TRANSFORMERS.JS v3) ---
+  let transcriber = null;
+  let loadedModelName = null;
+
+  btnTranscribe.onclick = async () => {
+    const note = notes.find(n => n.id === activeNoteId);
+    if (!note || !note.audioBlob) return;
+
+    btnTranscribe.disabled = true;
+    progressWrap.style.display = 'block';
+    progressFill.style.width = '10%';
+
+    try {
+      const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2');
+      env.allowLocalModels = false;
+
+      if (!transcriber || loadedModelName !== settings.model) {
+        statusText.textContent = `Caricamento modello ${settings.model} (alta precisione q8)...`;
+        transcriber = await pipeline('automatic-speech-recognition', settings.model, {
+          dtype: 'q8', // Quantizzazione 8-bit: evita perdita di qualità della q4
+          device: 'wasm',
+          progress_callback: (p) => {
+            if (p.status === 'progress' && p.progress) {
+              progressFill.style.width = `${Math.round(p.progress)}%`;
+              statusText.textContent = `Download modello: ${Math.round(p.progress)}%`;
+            }
+          }
+        });
+        loadedModelName = settings.model;
+      }
+
+      statusText.textContent = 'Estrazione segnale audio a 16 kHz...';
+      progressFill.style.width = '50%';
+
+      const arrayBuffer = await note.audioBlob.arrayBuffer();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+      const decoded = await ctx.decodeAudioData(arrayBuffer);
+      const float32Audio = decoded.getChannelData(0);
+      await ctx.close();
+
+      statusText.textContent = 'Trascrizione vocale in corso (attendi)...';
+      progressFill.style.width = '75%';
+
+      const options = {
+        chunk_length_s: 30,
+        stride_length_s: 5,
+        task: 'transcribe',
+        return_timestamps: false
+      };
+
+      if (settings.language !== 'auto') {
+        options.language = settings.language;
+      }
+
+      const result = await transcriber(float32Audio, options);
+      let finalText = (result.text || '').trim();
+
+      // Pulizia spazi prima della punteggiatura
+      finalText = finalText.replace(/\s+([.,;:!?])/g, '$1');
+
+      transcriptEl.value = finalText;
+      note.transcript = finalText;
+      await putNote(note);
+
+      progressFill.style.width = '100%';
+      statusText.textContent = 'Trascrizione completata!';
+      setTimeout(() => { progressWrap.style.display = 'none'; }, 1200);
+    } catch (err) {
+      console.error(err);
+      statusText.textContent = 'Errore trascrizione: ' + (err.message || err);
+      progressWrap.style.display = 'none';
+    } finally {
+      btnTranscribe.disabled = false;
+    }
+  };
+
+  // --- GESTIONE LISTA & EDITOR ---
+  function renderNotesList() {
+    const query = searchInput.value.toLowerCase();
+    notesListEl.innerHTML = '';
+
+    const filtered = notes.filter(n =>
+      n.title.toLowerCase().includes(query) ||
+      (n.transcript && n.transcript.toLowerCase().includes(query))
+    );
+
+    if (filtered.length === 0) {
+      notesListEl.innerHTML = `<div style="color:var(--muted); font-size:0.9rem; text-align:center; padding:20px;">Nessuna nota trovata.</div>`;
+      return;
+    }
+
+    filtered.forEach(note => {
+      const div = document.createElement('div');
+      div.className = `note-item ${note.id === activeNoteId ? 'active' : ''}`;
+      div.innerHTML = `
+        <div>
+          <div class="note-title">${escapeHtml(note.title)}</div>
+          <div class="note-meta">${note.duration || ''} • ${note.transcript ? 'Trascritta' : 'Solo audio'}</div>
+        </div>
+      `;
+      div.onclick = () => selectNote(note.id);
+      notesListEl.appendChild(div);
+    });
+  }
+
+  function selectNote(id) {
+    activeNoteId = id;
+    const note = notes.find(n => n.id === id);
+    renderNotesList();
+
+    const enabled = Boolean(note);
+    noteTitleEl.disabled = !enabled;
+    transcriptEl.disabled = !enabled;
+    btnTranscribe.disabled = !enabled;
+    btnDownloadAudio.disabled = !enabled;
+    btnDownloadTxt.disabled = !enabled;
+    btnCopy.disabled = !enabled;
+    btnDelete.disabled = !enabled;
+
+    if (!note) {
+      noteTitleEl.value = '';
+      transcriptEl.value = '';
+      audioPlayer.src = '';
+      return;
+    }
+
+    noteTitleEl.value = note.title;
+    transcriptEl.value = note.transcript || '';
+    if (note.audioBlob) {
+      audioPlayer.src = URL.createObjectURL(note.audioBlob);
+      audioPlayer.playbackRate = parseFloat(speedSelect.value);
+    }
+  }
+
+  function scheduleAutoSave() {
+    saveIndicator.textContent = 'Salvataggio...';
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(async () => {
+      const note = notes.find(n => n.id === activeNoteId);
+      if (!note) return;
+      note.title = noteTitleEl.value.trim() || 'Nota senza titolo';
+      note.transcript = transcriptEl.value;
+      await putNote(note);
+      renderNotesList();
+      saveIndicator.textContent = '✓ Salvato';
+    }, 500);
+  }
+
+  noteTitleEl.addEventListener('input', scheduleAutoSave);
+  transcriptEl.addEventListener('input', scheduleAutoSave);
+  searchInput.addEventListener('input', renderNotesList);
+
+  speedSelect.onchange = () => {
+    audioPlayer.playbackRate = parseFloat(speedSelect.value);
+  };
+
+  btnDownloadAudio.onclick = () => {
+    const note = notes.find(n => n.id === activeNoteId);
+    if (!note || !note.audioBlob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(note.audioBlob);
+    a.download = `${note.title.replace(/[^a-z0-9àèéìòù _-]/gi, '_')}.wav`;
+    a.click();
+  };
+
+  btnDownloadTxt.onclick = () => {
+    const note = notes.find(n => n.id === activeNoteId);
+    if (!note) return;
+    const blob = new Blob([`${note.title}\n\n${note.transcript || ''}`], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${note.title.replace(/[^a-z0-9àèéìòù _-]/gi, '_')}.txt`;
+    a.click();
+  };
+
+  btnCopy.onclick = async () => {
+    await navigator.clipboard.writeText(transcriptEl.value);
+    statusText.textContent = 'Testo copiato negli appunti!';
+  };
+
+  btnDelete.onclick = async () => {
+    if (!activeNoteId || !confirm('Eliminare definitivamente questa nota?')) return;
+    await removeNote(activeNoteId);
+    notes = notes.filter(n => n.id !== activeNoteId);
+    selectNote(notes[0]?.id || null);
+    renderNotesList();
+  };
+
+  // --- IMPORTAZIONE AUDIO ESTERNO ---
+  document.getElementById('importAudioInput').onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    statusText.textContent = 'Conversione file importato...';
+    const wavBlob = await convertToCleanWav(file, 16000);
+    const newNote = {
+      id: crypto.randomUUID(),
+      title: file.name.replace(/\.[^/.]+$/, ''),
+      createdAt: Date.now(),
+      duration: 'Importato',
+      audioBlob: wavBlob,
+      transcript: ''
+    };
+    await putNote(newNote);
+    notes.unshift(newNote);
+    renderNotesList();
+    selectNote(newNote.id);
+    statusText.textContent = 'File audio importato con successo.';
+    e.target.value = '';
+  };
+
+  // --- IMPOSTAZIONI ---
+  const settingsDialog = document.getElementById('settingsDialog');
+  document.getElementById('openSettingsBtn').onclick = () => {
+    document.getElementById('modelSelect').value = settings.model;
+    document.getElementById('langSelect').value = settings.language;
+    document.getElementById('contextPrompt').value = settings.contextPrompt;
+    settingsDialog.showModal();
+  };
+  document.getElementById('closeSettingsBtn').onclick = () => settingsDialog.close();
+  document.getElementById('saveSettingsBtn').onclick = () => {
+    settings.model = document.getElementById('modelSelect').value;
+    settings.language = document.getElementById('langSelect').value;
+    settings.contextPrompt = document.getElementById('contextPrompt').value;
+    localStorage.setItem('vn_model', settings.model);
+    localStorage.setItem('vn_lang', settings.language);
+    localStorage.setItem('vn_prompt', settings.contextPrompt);
+    settingsDialog.close();
+    statusText.textContent = 'Impostazioni salvate.';
+  };
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  // --- AVVIO ---
+  (async () => {
+    await initDB();
+    notes = await getAllNotes();
+    renderNotesList();
+    if (notes.length > 0) selectNote(notes[0].id);
+  })();
+</script>
 </body>
 </html>
